@@ -4,7 +4,7 @@ plugins {
 }
 
 application {
-    mainClass = "MainKt"
+    mainClass = "no.sonvisen.todo.MainKt"
 }
 
 tasks.named<JavaExec>("run") {

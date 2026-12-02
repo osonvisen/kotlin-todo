@@ -1,3 +1,8 @@
+package no.sonvisen.todo
+
+import no.sonvisen.todo.cli.TodoMenu
+import no.sonvisen.todo.persistence.ProjectRepository
+import no.sonvisen.todo.persistence.TodoRepository
 import java.sql.Connection
 import java.sql.DriverManager
 
