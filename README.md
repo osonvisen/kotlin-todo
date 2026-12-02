@@ -43,7 +43,7 @@ You do not need to install Gradle or SQLite. The project uses the Gradle Wrapper
 
 ### Run
 
-In IntelliJ, open the project, open `Main.kt` and click the green arrow next to `fun main()`.
+In IntelliJ, open the project, open `src/main/kotlin/no/sonvisen/todo/Main.kt` and click the green arrow next to `fun main()`.
 
 From the terminal:
 
@@ -57,30 +57,42 @@ The database file `todos.db` is created in the project folder the first time you
 
 ## How it is built
 
-The code is split into four files, each with one responsibility:
+The code is split into packages, each with one responsibility:
 
 ```
-src/main/kotlin/
-├── Todo.kt             # The data: one todo
-├── TodoRepository.kt   # All SQL: reading and saving todos
-├── TodoMenu.kt         # Everything the user sees: the menu, input and output
-└── Main.kt             # Connects the parts and starts the menu
+src/main/kotlin/no/sonvisen/todo/
+├── domain/
+│   ├── Todo.kt                # One todo
+│   └── Project.kt             # One project
+├── persistence/
+│   ├── TodoRepository.kt      # All SQL for todos
+│   └── ProjectRepository.kt   # All SQL for projects
+├── cli/
+│   └── TodoMenu.kt            # Everything the user sees: the menu, input and output
+└── Main.kt                    # Connects the parts and starts the menu
 ```
+
+The packages follow the direction of the dependencies: `cli` uses `persistence`, and `persistence` uses `domain`. The `domain` package does not depend on anything. When a web API is added, it becomes a new package `web/` next to `cli/`, and `domain` and `persistence` stay as they are.
 
 | File | Part | What it does |
 |---|---|---|
-| `Todo.kt` | `data class Todo` | One todo: a title, whether it is done, and its id from the database |
-| `TodoRepository.kt` | `createTable()` | Creates the `todo` table if it does not exist |
+| `domain/Todo.kt` | `data class Todo` | One todo: a title, whether it is done, and its id from the database |
+| `domain/Project.kt` | `data class Project` | One project: a name, its level (1–3), its parent project and its id |
+| `persistence/TodoRepository.kt` | `createTable()` | Creates the `todo` table if it does not exist |
 | | `findAll()` | Reads all todos, not-done first, then in the order they were created |
 | | `insert()` | Saves a new todo and gets back the id the database gave it |
 | | `markTodoAsDone()` | Marks a todo as done |
 | | `updateTodo()` | Changes the title of a todo |
 | | `deleteTodo()` | Deletes a todo |
-| `TodoMenu.kt` | `run()` | The menu, running in a loop until you choose `0` |
+| `persistence/ProjectRepository.kt` | `createTable()` | Creates the `project` table if it does not exist |
+| `cli/TodoMenu.kt` | `run()` | The menu, running in a loop until you choose `0` |
 | | `addTodo()`, `completeTodo()`, `editTodo()`, `removeTodo()` | Ask the user what to do and call the repository |
-| `Main.kt` | `main()` | Opens the database, creates the repository and the menu, and starts it |
+| `Main.kt` | `connect()` | Opens the database and turns on foreign keys |
+| | `main()` | Creates the tables, the repositories and the menu, and starts it |
 
-`TodoRepository` gets the database connection through its constructor, and `TodoMenu` gets the repository through its constructor. The menu never sees SQL, and the repository never prints anything.
+`TodoRepository` and `ProjectRepository` share one database connection, which they get through their constructors. `TodoMenu` gets the repository through its constructor. The menu never sees SQL, and the repositories never print anything.
+
+Projects are stored in the database, but they are not in the menu yet.
 
 ### Design decision: the database decides the order
 
@@ -96,15 +108,42 @@ Why:
 
 The cost is one extra database query after each change. With a few todos in a local SQLite file, that is not noticeable. It is also how a web API usually works: each request reads fresh data from the database.
 
-The database has one table:
+The database has two tables:
 
 ```sql
+CREATE TABLE IF NOT EXISTS project (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    name      TEXT    NOT NULL,
+    parent_id INTEGER REFERENCES project(id) ON DELETE CASCADE,  -- null = top-level project
+    level     INTEGER NOT NULL CHECK (level BETWEEN 1 AND 3)
+)
+
 CREATE TABLE IF NOT EXISTS todo (
     id    INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT    NOT NULL,
     done  INTEGER NOT NULL DEFAULT 0   -- SQLite has no boolean: 0 = false, 1 = true
 )
 ```
+
+### Design decision: projects in up to three levels
+
+A project can contain todos and sub-projects, down to three levels:
+
+```
+Moving                    (level 1)
+  [ ] Book a moving van
+  Packing                 (level 2)
+    [ ] Pack the kitchen
+    Kitchen               (level 3)
+      [ ] Pack the glasses
+```
+
+- **The database enforces the limit.** `CHECK (level BETWEEN 1 AND 3)` makes it impossible to store a fourth level, even if the code has a bug. The code checks it too, so the user gets a friendly message instead of an error.
+- **Deleting a project deletes everything in it.** `ON DELETE CASCADE` removes the sub-projects, and their sub-projects, in one `DELETE`.
+- **A project can only move to a new parent on the same level as the old one.** Then its own level does not change, and neither do the levels below it. It also makes it impossible to move a project into one of its own sub-projects.
+- **Todos can move freely** between projects, or be on their own (no project).
+
+SQLite does not check foreign keys by default. `connect()` therefore runs `PRAGMA foreign_keys = ON` on every connection. Without it, the cascade would silently not happen.
 
 Together, these cover all four basic database operations, often called **CRUD**: create (`INSERT`), read (`SELECT`), update (`UPDATE`) and delete (`DELETE`).
 
@@ -132,17 +171,41 @@ How the Kotlin in this project compares to what I know from C#:
 | `Int?` and `checkNotNull(x)` | `int?` and `x ?? throw ...` |
 | `.use { }` | `using` |
 | JDBC: `prepareStatement`, `executeQuery`, `executeUpdate` | ADO.NET: `SqlCommand`, `ExecuteReader`, `ExecuteNonQuery` |
+| `package no.sonvisen.todo.domain` / `import ...` | `namespace` / `using` |
+| `data class` vs. `class` | `record` vs. `class`: compared by content or by reference |
+| `val` (cannot change) / `var` (can change) | No read-only local variables; `var` only means "infer the type" |
 
 <!-- Add your own thoughts here: what surprised you, what you liked better or worse than in C#. -->
 
-## Ideas for later
+## Where this is going
+
+The goal is to turn this into a web app that runs as a **live demo** on my own website:
+
+- **Visitors** can try it without logging in. Each visitor gets their own sandbox with a few example todos, which disappears afterwards.
+- **I** can log in and use it for real, with my own todos in a real database.
+- **One login for all my demos.** The apps share one identity provider (Keycloak), so I log in once. Each app has its own database and uses my identity to find my data.
+
+The stack is the same as in my other projects: Kotlin and Spring Boot for the API, PostgreSQL with Flyway for the database, and Angular for the frontend.
+
+## Roadmap
 
 - [x] Delete a todo
 - [x] Edit a todo
 - [x] Move the database code into its own `TodoRepository` class
 - [x] Split the app into data, repository, menu and `main`
+- [x] Organize the code into packages: `domain`, `persistence`, `cli`
+- [ ] Projects with todos and sub-projects, in up to three levels (the table is ready)
+- [ ] Status: not started, in progress, waiting, done
+- [ ] A follow-up date for waiting todos, and who I am waiting for, highlighted when overdue
+- [ ] Turn a todo into a project when it grows
+- [ ] Comments on a todo
+- [ ] Tags, also used for contexts such as `@pc` and `@phone`
 - [ ] Tests
-- [ ] Turn it into a small REST API with Spring Boot
+- [ ] REST API with Spring Boot and OpenAPI
+- [ ] Angular frontend
+- [ ] PostgreSQL with Flyway migrations
+- [ ] Login, and a demo mode for visitors
+- [ ] Publish it on my website
 
 ## About me
 
