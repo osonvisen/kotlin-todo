@@ -1,3 +1,4 @@
+import no.sonvisen.todo.domain.Todo
 import java.sql.Connection
 import java.sql.Statement
 
@@ -35,7 +36,7 @@ class TodoRepository(private val connection: Connection) {
         return todos
     }
 
-    fun insert(title: String):Todo {
+    fun insert(title: String): Todo {
         connection.prepareStatement(
             "INSERT INTO todo (title) VALUES (?)",
             Statement.RETURN_GENERATED_KEYS,

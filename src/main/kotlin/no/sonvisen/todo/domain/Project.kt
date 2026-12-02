@@ -1,3 +1,5 @@
+package no.sonvisen.todo.domain
+
 class Project(
     val name: String,
     val level: Int = 1,
