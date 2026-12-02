@@ -1,3 +1,5 @@
+package no.sonvisen.todo.cli
+
 import no.sonvisen.todo.persistence.TodoRepository
 
 class TodoMenu (private val repository: TodoRepository) {
