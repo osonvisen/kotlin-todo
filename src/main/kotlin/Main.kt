@@ -1,3 +1,5 @@
+import no.sonvisen.todo.persistence.ProjectRepository
+import no.sonvisen.todo.persistence.TodoRepository
 import java.sql.Connection
 import java.sql.DriverManager
 

@@ -1,3 +1,5 @@
+import no.sonvisen.todo.persistence.TodoRepository
+
 class TodoMenu (private val repository: TodoRepository) {
 
     private var todos = repository.findAll().toMutableList()
