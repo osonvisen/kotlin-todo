@@ -6,19 +6,7 @@ import java.sql.Statement
 
 class TodoRepository(private val connection: Connection) {
 
-    fun createTable() {
-        connection.createStatement().use { statement ->
-            statement.execute(
-                """
-                CREATE TABLE IF NOT EXISTS todo (
-                    id      INTEGER PRIMARY KEY AUTOINCREMENT,
-                    title   TEXT NOT NULL,
-                    done    INTEGER NOT NULL DEFAULT 0
-                )
-            """.trimIndent() // sqlite har ikke boolean, så her lagrer vi 0 for false og 1 for true
-            )
-        }
-    }
+
 
     fun findAll(): List<Todo> {
         val todos = mutableListOf<Todo>()
@@ -28,7 +16,7 @@ class TodoRepository(private val connection: Connection) {
                     todos.add(
                         Todo(
                             title = rows.getString("title"),
-                            done = rows.getInt("done") == 1,
+                            done = rows.getBoolean("done"),
                             id = rows.getInt("id"),
                         )
                     )
@@ -53,7 +41,7 @@ class TodoRepository(private val connection: Connection) {
     }
 
     fun markTodoAsDone(id: Int){
-        connection.prepareStatement("UPDATE todo SET done = 1 WHERE id = ?").use { statement ->
+        connection.prepareStatement("UPDATE todo SET done = TRUE WHERE id = ?").use { statement ->
             statement.setInt(1, id)
             statement.executeUpdate()
         }
@@ -61,9 +49,9 @@ class TodoRepository(private val connection: Connection) {
 
     fun updateTodo(id: Int, title: String){
         connection.prepareStatement("UPDATE todo SET title = ? WHERE id = ?").use { statement ->
-            statement.setString(1, title)   // Første placeholder
-            statement.setInt(2, id)         // Andre placeholder
-            statement.executeUpdate()                          // Utfør
+            statement.setString(1, title)
+            statement.setInt(2, id)
+            statement.executeUpdate()
         }
     }
 

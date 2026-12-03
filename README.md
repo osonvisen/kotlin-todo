@@ -1,6 +1,6 @@
 # Kotlin Todo
 
-A small command-line todo app written in **Kotlin**, with the todos stored in a **SQLite** database.
+A small command-line todo app written in **Kotlin**, with the todos stored in a **PostgreSQL** database.
 
 This is a learning project. I work with C#/.NET and built this to learn Kotlin step by step, from a list in memory to a menu-driven program that saves its data. The code is deliberately simple, so that every line is easy to follow.
 
@@ -26,7 +26,7 @@ Velg et tall: 1
 - **Mark** a todo as done
 - **Delete** a todo
 - **Edit** the title of a todo
-- Todos are **saved** in `todos.db`, so they are still there the next time you start the program
+- Todos are **saved** in PostgreSQL, so they are still there the next time you start the program
 
 The menu text is in Norwegian.
 
@@ -37,11 +37,20 @@ The menu text is in Norwegian.
 | Tool | Version |
 |---|---|
 | JDK | 25 |
+| Docker | Recent version with Docker Compose |
 | IntelliJ IDEA | Recommended, but not required |
 
-You do not need to install Gradle or SQLite. The project uses the Gradle Wrapper, and the SQLite driver includes the database engine.
+You do not need to install Gradle or PostgreSQL. The project uses the Gradle Wrapper, and the database runs in Docker.
 
-### Run
+### 1. Start the database
+
+```bash
+docker compose up -d
+```
+
+This starts PostgreSQL 18 on `localhost:5433`, with the database `todo`. The port is 5433 rather than the usual 5432, so it can run next to my other projects' databases.
+
+### 2. Run the app
 
 In IntelliJ, open the project, open `src/main/kotlin/no/sonvisen/todo/Main.kt` and click the green arrow next to `fun main()`.
 
@@ -51,9 +60,14 @@ From the terminal:
 ./gradlew run
 ```
 
-The database file `todos.db` is created in the project folder the first time you start the program. It is not committed to Git.
+The first time the app starts, **Flyway** creates the tables. After that, it only runs migrations that have not been run before.
 
-> **Note:** On Java 24 and newer you may see a warning about a *restricted method* being called by `org.sqlite.SQLiteJDBCLoader`. The SQLite driver uses native code, and newer Java versions warn about it. It is harmless. To hide it, add the JVM option `--enable-native-access=ALL-UNNAMED`.
+### Stop or reset the database
+
+```bash
+docker compose down        # stops the database, keeps the todos
+docker compose down -v     # stops the database and deletes all todos
+```
 
 ## How it is built
 
@@ -78,21 +92,31 @@ The packages follow the direction of the dependencies: `cli` uses `persistence`,
 |---|---|---|
 | `domain/Todo.kt` | `data class Todo` | One todo: a title, whether it is done, and its id from the database |
 | `domain/Project.kt` | `data class Project` | One project: a name, its level (1–3), its parent project and its id |
-| `persistence/TodoRepository.kt` | `createTable()` | Creates the `todo` table if it does not exist |
-| | `findAll()` | Reads all todos, not-done first, then in the order they were created |
+| `persistence/TodoRepository.kt` | `findAll()` | Reads all todos, not-done first, then in the order they were created |
 | | `insert()` | Saves a new todo and gets back the id the database gave it |
 | | `markTodoAsDone()` | Marks a todo as done |
 | | `updateTodo()` | Changes the title of a todo |
 | | `deleteTodo()` | Deletes a todo |
-| `persistence/ProjectRepository.kt` | `createTable()` | Creates the `project` table if it does not exist |
+| `persistence/ProjectRepository.kt` | | Empty for now. Gets its functions when projects come to the menu |
 | `cli/TodoMenu.kt` | `run()` | The menu, running in a loop until you choose `0` |
 | | `addTodo()`, `completeTodo()`, `editTodo()`, `removeTodo()` | Ask the user what to do and call the repository |
-| `Main.kt` | `connect()` | Opens the database and turns on foreign keys |
-| | `main()` | Creates the tables, the repositories and the menu, and starts it |
+| `Main.kt` | `migrate()` | Runs the Flyway migrations that have not been run yet |
+| | `connect()` | Opens the database connection |
+| | `main()` | Migrates the database, creates the repository and the menu, and starts it |
 
-`TodoRepository` and `ProjectRepository` share one database connection, which they get through their constructors. `TodoMenu` gets the repository through its constructor. The menu never sees SQL, and the repositories never print anything.
+`TodoRepository` gets the database connection through its constructor, and `TodoMenu` gets the repository through its constructor. The menu never sees SQL, and the repositories never print anything.
 
 Projects are stored in the database, but they are not in the menu yet.
+
+### Design decision: from SQLite to PostgreSQL
+
+The app started out with SQLite, a database in a single file. It moved to PostgreSQL before any new features were added:
+
+- **Real types.** PostgreSQL has `boolean` and date types, and the coming features (follow-up dates, a calendar, when something was captured) need dates. SQLite stores them as text or numbers.
+- **Migrations from the start.** The next change to the database (`done` becomes `status`) is a real migration of existing data. With Flyway it is written once, in the database the app will actually use.
+- **The target.** The web version will run on PostgreSQL, with many users at the same time and a sandbox per visitor.
+
+The move only touched `Main.kt` and the SQL in the repositories. The menu did not change at all, which is the point of keeping the SQL in repositories.
 
 ### Design decision: the database decides the order
 
@@ -106,23 +130,30 @@ Why:
 - **The numbers always match.** The numbers the user picks from are positions in the current list. Because the list is rebuilt after every change, a number can never point to the wrong todo.
 - **Simpler code.** The menu does not need to add, replace or remove items in the list by hand.
 
-The cost is one extra database query after each change. With a few todos in a local SQLite file, that is not noticeable. It is also how a web API usually works: each request reads fresh data from the database.
+The cost is one extra database query after each change. With a few todos in a local database, that is not noticeable. It is also how a web API usually works: each request reads fresh data from the database.
 
-The database has two tables:
+### The database and migrations
+
+The tables are created by **Flyway** from SQL files in `src/main/resources/db/migration/`. Each file is a *migration*, and its name gives its version: `V1__create_tables.sql` is version 1.
+
+Flyway keeps a table of its own, `flyway_schema_history`, with every migration it has run. On every start it runs only the new ones. A migration that has been run is never changed. A change to the database is always a new file (`V2__...`), so every database ends up the same, whether it is new or has been in use for a year.
+
+`V1__create_tables.sql`:
 
 ```sql
-CREATE TABLE IF NOT EXISTS project (
-    id        INTEGER PRIMARY KEY AUTOINCREMENT,
-    name      TEXT    NOT NULL,
-    parent_id INTEGER REFERENCES project(id) ON DELETE CASCADE,  -- null = top-level project
-    level     INTEGER NOT NULL CHECK (level BETWEEN 1 AND 3)
-)
+create table project (
+    id        integer generated always as identity primary key,
+    name      text    not null,
+    parent_id integer references project (id) on delete cascade,  -- null = top-level project
+    level     integer not null check (level between 1 and 3)
+);
 
-CREATE TABLE IF NOT EXISTS todo (
-    id    INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT    NOT NULL,
-    done  INTEGER NOT NULL DEFAULT 0   -- SQLite has no boolean: 0 = false, 1 = true
-)
+create table todo (
+    id         integer generated always as identity primary key,
+    title      text    not null,
+    done       boolean not null default false,
+    project_id integer references project (id) on delete cascade   -- null = not in a project
+);
 ```
 
 ### Design decision: projects in up to three levels
@@ -142,8 +173,6 @@ Moving                    (level 1)
 - **Deleting a project deletes everything in it.** `ON DELETE CASCADE` removes the sub-projects, and their sub-projects, in one `DELETE`.
 - **A project can only move to a new parent on the same level as the old one.** Then its own level does not change, and neither do the levels below it. It also makes it impossible to move a project into one of its own sub-projects.
 - **Todos can move freely** between projects, or be on their own (no project).
-
-SQLite does not check foreign keys by default. `connect()` therefore runs `PRAGMA foreign_keys = ON` on every connection. Without it, the cascade would silently not happen.
 
 Together, these cover all four basic database operations, often called **CRUD**: create (`INSERT`), read (`SELECT`), update (`UPDATE`) and delete (`DELETE`).
 
@@ -171,6 +200,8 @@ How the Kotlin in this project compares to what I know from C#:
 | `Int?` and `checkNotNull(x)` | `int?` and `x ?? throw ...` |
 | `.use { }` | `using` |
 | JDBC: `prepareStatement`, `executeQuery`, `executeUpdate` | ADO.NET: `SqlCommand`, `ExecuteReader`, `ExecuteNonQuery` |
+| `private const val URL = "..."` | `private const string Url = "...";` |
+| Flyway with hand-written SQL migrations | EF Core migrations, but written by hand, or DbUp |
 | `package no.sonvisen.todo.domain` / `import ...` | `namespace` / `using` |
 | `data class` vs. `class` | `record` vs. `class`: compared by content or by reference |
 | `val` (cannot change) / `var` (can change) | No read-only local variables; `var` only means "infer the type" |
@@ -194,8 +225,11 @@ The stack is the same as in my other projects: Kotlin and Spring Boot for the AP
 - [x] Move the database code into its own `TodoRepository` class
 - [x] Split the app into data, repository, menu and `main`
 - [x] Organize the code into packages: `domain`, `persistence`, `cli`
+- [x] PostgreSQL in Docker, with Flyway migrations
+- [ ] An inbox: capture everything first, sort it later
+- [ ] Process the inbox step by step, following the Getting Things Done flowchart (trash, someday/maybe, do it now, delegate, schedule, next action, project)
 - [ ] Projects with todos and sub-projects, in up to three levels (the table is ready)
-- [ ] Status: not started, in progress, waiting, done
+- [ ] Status: not started, in progress, waiting, someday, done
 - [ ] A follow-up date for waiting todos, and who I am waiting for, highlighted when overdue
 - [ ] Turn a todo into a project when it grows
 - [ ] Comments on a todo
@@ -203,7 +237,6 @@ The stack is the same as in my other projects: Kotlin and Spring Boot for the AP
 - [ ] Tests
 - [ ] REST API with Spring Boot and OpenAPI
 - [ ] Angular frontend
-- [ ] PostgreSQL with Flyway migrations
 - [ ] Login, and a demo mode for visitors
 - [ ] Publish it on my website
 

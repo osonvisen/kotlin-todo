@@ -1,27 +1,30 @@
 package no.sonvisen.todo
 
 import no.sonvisen.todo.cli.TodoMenu
-import no.sonvisen.todo.persistence.ProjectRepository
 import no.sonvisen.todo.persistence.TodoRepository
+import org.flywaydb.core.Flyway
 import java.sql.Connection
 import java.sql.DriverManager
 
 
-fun connect(): Connection {
-    val connection = DriverManager.getConnection("jdbc:sqlite:todos.db")
-    connection.createStatement().use { it.execute("PRAGMA foreign_keys=ON;") }
-    return connection
+private const val URL = "jdbc:postgresql://localhost:5433/postgres"
+private const val USER = "todo"
+private const val PASSWORD = "todo" // Local dev only!
+
+fun migrate() {
+    Flyway.configure()
+        .dataSource(URL, USER, PASSWORD)
+        .load()
+        .migrate()
 }
 
 
+fun connect(): Connection = DriverManager.getConnection(URL, USER, PASSWORD)
+
+
 fun main() {
-    val connection = connect()
+    migrate()
 
-    val projectRepository = ProjectRepository(connection)
-    projectRepository.createTable()
-
-    val todoRepository = TodoRepository(connection)
-    todoRepository.createTable()
-
+    val todoRepository = TodoRepository(connect())
     TodoMenu(todoRepository).run()
 }
