@@ -49,9 +49,9 @@ class TodoRepository(private val connection: Connection) {
 
     fun updateTodo(id: Int, title: String){
         connection.prepareStatement("UPDATE todo SET title = ? WHERE id = ?").use { statement ->
-            statement.setString(1, title)   // Første placeholder
-            statement.setInt(2, id)         // Andre placeholder
-            statement.executeUpdate()                          // Utfør
+            statement.setString(1, title)
+            statement.setInt(2, id)
+            statement.executeUpdate()
         }
     }
 
