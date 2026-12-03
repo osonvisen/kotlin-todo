@@ -1,22 +1,20 @@
 package no.sonvisen.todo.persistence
 
 import no.sonvisen.todo.domain.Todo
+import no.sonvisen.todo.domain.TodoStatus
 import java.sql.Connection
 import java.sql.Statement
 
 class TodoRepository(private val connection: Connection) {
-
-
-
     fun findAll(): List<Todo> {
         val todos = mutableListOf<Todo>()
         connection.createStatement().use { statement ->
-            statement.executeQuery("SELECT id, title, done FROM todo ORDER BY done, id ASC").use { rows ->
+            statement.executeQuery("SELECT id, title, status FROM todo ORDER BY status = 'DONE', id").use { rows ->
                 while (rows.next()) {
                     todos.add(
                         Todo(
                             title = rows.getString("title"),
-                            done = rows.getBoolean("done"),
+                            status = TodoStatus.valueOf(rows.getString("status")),
                             id = rows.getInt("id"),
                         )
                     )
@@ -40,9 +38,10 @@ class TodoRepository(private val connection: Connection) {
         }
     }
 
-    fun markTodoAsDone(id: Int){
-        connection.prepareStatement("UPDATE todo SET done = TRUE WHERE id = ?").use { statement ->
-            statement.setInt(1, id)
+    fun updateStatus(id: Int, status: TodoStatus) {
+        connection.prepareStatement("UPDATE todo SET status = ? WHERE id = ?").use { statement ->
+            statement.setString(1, status.name)
+            statement.setInt(2, id)
             statement.executeUpdate()
         }
     }

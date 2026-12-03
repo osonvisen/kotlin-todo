@@ -9,23 +9,34 @@ This is a learning project. I work with C#/.NET and built this to learn Kotlin s
 ```
 1. Vis listen
 2. Legg til et gjøremål
-3. Ferdigstille et gjøremål
-4. Slette et gjøremål
-5. Endre et gjøremål
+3. Endre tekst
+4. Endre status
+5. Ferdigstille
+6. Slette
 
 0. Avslutt
 Velg et tall: 1
 
 [ ] Kjøpe melk
+[~] Lære Kotlin
+[?] Lære å spille gitar
 [V] Høgge ved
-[ ] Lære Kotlin
 ```
 
-- **Show** all todos, with `[V]` for the ones that are done
-- **Add** a new todo (new todos are not done by default)
+- **Show** all todos, with their status:
+
+  | Mark | Status | In Norwegian |
+  |---|---|---|
+  | `[ ]` | Not started | Ikke startet |
+  | `[~]` | In progress | Påbegynt |
+  | `[?]` | Someday/maybe | En gang kanskje |
+  | `[V]` | Done | Ferdig |
+
+- **Add** a new todo (new todos are not started)
+- **Edit** the title of a todo
+- **Change the status** of a todo
 - **Mark** a todo as done
 - **Delete** a todo
-- **Edit** the title of a todo
 - Todos are **saved** in PostgreSQL, so they are still there the next time you start the program
 
 The menu text is in Norwegian.
@@ -77,6 +88,7 @@ The code is split into packages, each with one responsibility:
 src/main/kotlin/no/sonvisen/todo/
 ├── domain/
 │   ├── Todo.kt                # One todo
+│   ├── TodoStatus.kt          # The statuses a todo can have
 │   └── Project.kt             # One project
 ├── persistence/
 │   ├── TodoRepository.kt      # All SQL for todos
@@ -90,21 +102,25 @@ The packages follow the direction of the dependencies: `cli` uses `persistence`,
 
 | File | Part | What it does |
 |---|---|---|
-| `domain/Todo.kt` | `data class Todo` | One todo: a title, whether it is done, and its id from the database |
+| `domain/Todo.kt` | `data class Todo` | One todo: a title, a status, and its id from the database |
+| `domain/TodoStatus.kt` | `enum class TodoStatus` | `NOT_STARTED`, `IN_PROGRESS`, `SOMEDAY` and `DONE` |
 | `domain/Project.kt` | `data class Project` | One project: a name, its level (1–3), its parent project and its id |
 | `persistence/TodoRepository.kt` | `findAll()` | Reads all todos, not-done first, then in the order they were created |
 | | `insert()` | Saves a new todo and gets back the id the database gave it |
-| | `markTodoAsDone()` | Marks a todo as done |
+| | `updateStatus()` | Changes the status of a todo |
 | | `updateTodo()` | Changes the title of a todo |
 | | `deleteTodo()` | Deletes a todo |
 | `persistence/ProjectRepository.kt` | | Empty for now. Gets its functions when projects come to the menu |
 | `cli/TodoMenu.kt` | `run()` | The menu, running in a loop until you choose `0` |
-| | `addTodo()`, `completeTodo()`, `editTodo()`, `removeTodo()` | Ask the user what to do and call the repository |
+| | `addTodo()`, `editTodo()`, `changeStatus()`, `completeTodo()`, `removeTodo()` | Ask the user what to do and call the repository |
+| | `label()` | The Norwegian name of a status, for the menu |
 | `Main.kt` | `migrate()` | Runs the Flyway migrations that have not been run yet |
 | | `connect()` | Opens the database connection |
 | | `main()` | Migrates the database, creates the repository and the menu, and starts it |
 
 `TodoRepository` gets the database connection through its constructor, and `TodoMenu` gets the repository through its constructor. The menu never sees SQL, and the repositories never print anything.
+
+The domain only knows *what* a status is (`IN_PROGRESS`), not how it is shown. The menu decides that it is shown as `[~]` and called «Påbegynt». The web frontend will show the same status in its own way, in Norwegian or English.
 
 Projects are stored in the database, but they are not in the menu yet.
 
@@ -113,14 +129,14 @@ Projects are stored in the database, but they are not in the menu yet.
 The app started out with SQLite, a database in a single file. It moved to PostgreSQL before any new features were added:
 
 - **Real types.** PostgreSQL has `boolean` and date types, and the coming features (follow-up dates, a calendar, when something was captured) need dates. SQLite stores them as text or numbers.
-- **Migrations from the start.** The next change to the database (`done` becomes `status`) is a real migration of existing data. With Flyway it is written once, in the database the app will actually use.
+- **Migrations from the start.** The first change after the move (`done` became `status`) was a real migration of existing data. With Flyway it is written once, in the database the app will actually use.
 - **The target.** The web version will run on PostgreSQL, with many users at the same time and a sandbox per visitor.
 
 The move only touched `Main.kt` and the SQL in the repositories. The menu did not change at all, which is the point of keeping the SQL in repositories.
 
 ### Design decision: the database decides the order
 
-`findAll()` sorts the todos in SQL with `ORDER BY done, id`, so the todos that are not done come first.
+`findAll()` sorts the todos in SQL with `ORDER BY status = 'DONE', id`, so the todos that are not done come first. `status = 'DONE'` is `false` or `true`, and `false` comes first. Sorting by `status` alone would sort the statuses alphabetically, with `DONE` first.
 
 The menu keeps a list of todos in memory, so that it can show them with numbers. After every change (add, complete, edit or delete), the menu does not update that list itself. It **reloads the whole list from the database** instead.
 
@@ -156,6 +172,26 @@ create table todo (
 );
 ```
 
+`V2__replace_done_with_status.sql` is the first migration that changes data that is already there. It turns the `done` column into a `status`, without losing a single todo:
+
+```sql
+alter table todo
+    add column status text not null default 'NOT_STARTED'
+        check (status in ('NOT_STARTED', 'IN_PROGRESS', 'SOMEDAY', 'DONE'));
+
+update todo set status = 'DONE' where done;
+
+alter table todo drop column done;
+```
+
+1. Add the new column. The default gives every existing row a value, so `not null` holds.
+2. Move the data: every todo that was done becomes `DONE`.
+3. Remove the old column.
+
+Flyway runs each migration in a transaction, so if one step fails, nothing is changed.
+
+The status is stored as `text` with a `check`, not as a PostgreSQL `enum` type, because new values are easy to add later. `WAITING` is not there yet: a waiting todo must have a follow-up date, and that column comes in the same migration as `WAITING`.
+
 ### Design decision: projects in up to three levels
 
 A project can contain todos and sub-projects, down to three levels:
@@ -184,16 +220,20 @@ How the Kotlin in this project compares to what I know from C#:
 
 | Kotlin | C# |
 |---|---|
-| `data class Todo(val title: String, val done: Boolean = false)` | `record Todo(string Title, bool Done = false)` |
+| `data class Todo(val title: String, val status: TodoStatus = TodoStatus.NOT_STARTED)` | `record Todo(string Title, TodoStatus Status = TodoStatus.NotStarted)` |
 | `fun main()` outside any class | `static void Main()` |
 | `listOf(...)` / `mutableListOf(...)` | `IReadOnlyList<T>` / `List<T>` |
 | `for (todo in todos)` | `foreach (var todo in todos)` |
-| `if (todo.done) "[V]" else "[ ]"` | `todo.Done ? "[V]" : "[ ]"` |
+| `if (title.isBlank()) ... else ...` | `string.IsNullOrWhiteSpace(title) ? ... : ...` |
+| `when (todo.status) { TodoStatus.DONE -> "[V]" ... }`, with no `else` when every value is covered | `switch` expression over an enum (C# still wants a `_` case) |
+| `TodoStatus.entries` | `Enum.GetValues<TodoStatus>()` |
+| `TodoStatus.valueOf("DONE")` / `status.name` | `Enum.Parse<TodoStatus>("DONE")` / `status.ToString()` |
+| `list.forEachIndexed { index, item -> ... }` | `foreach (var (index, item) in list.Index())` (.NET 9) |
 | `"$checkbox ${todo.title}"` | `$"{checkbox} {todo.Title}"` |
 | `when (choice) { "1" -> ... else -> ... }` | `switch` expression |
 | `readln()` / `print()` / `println()` | `Console.ReadLine()` / `Console.Write()` / `Console.WriteLine()` |
 | `"42".toIntOrNull()` | `int.TryParse("42", out var number)` |
-| `todo.copy(done = true)` / `todo.copy(title = newTitle)` | `todo with { Done = true }` / `todo with { Title = newTitle }` |
+| `todo.copy(title = newTitle)` | `todo with { Title = newTitle }` |
 | `todos.removeAt(index)` | `todos.RemoveAt(index)` |
 | `class TodoRepository(private val connection: Connection)` | Primary constructor: `class TodoRepository(SqlConnection connection)` |
 | `private fun` / `private val` | `private` |
@@ -229,8 +269,8 @@ The stack is the same as in my other projects: Kotlin and Spring Boot for the AP
 - [ ] An inbox: capture everything first, sort it later
 - [ ] Process the inbox step by step, following the Getting Things Done flowchart (trash, someday/maybe, do it now, delegate, schedule, next action, project)
 - [ ] Projects with todos and sub-projects, in up to three levels (the table is ready)
-- [ ] Status: not started, in progress, waiting, someday, done
-- [ ] A follow-up date for waiting todos, and who I am waiting for, highlighted when overdue
+- [x] Status: not started, in progress, someday, done
+- [ ] The status *waiting*, with who I am waiting for and a follow-up date, highlighted when overdue
 - [ ] Turn a todo into a project when it grows
 - [ ] Comments on a todo
 - [ ] Tags, also used for contexts such as `@pc` and `@phone`
