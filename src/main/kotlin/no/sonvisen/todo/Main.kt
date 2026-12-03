@@ -7,7 +7,7 @@ import java.sql.Connection
 import java.sql.DriverManager
 
 
-private const val URL = "jdbc:postgresql://localhost:5433/postgres"
+private const val URL = "jdbc:postgresql://localhost:5433/todo"
 private const val USER = "todo"
 private const val PASSWORD = "todo" // Local dev only!
 
