@@ -1,5 +1,6 @@
 package no.sonvisen.todo.cli
 
+import no.sonvisen.todo.domain.TodoStatus
 import no.sonvisen.todo.persistence.TodoRepository
 
 class TodoMenu (private val repository: TodoRepository) {
@@ -39,7 +40,13 @@ class TodoMenu (private val repository: TodoRepository) {
 
     private fun printTodos(){
         for (todo in todos) {
-            val checkbox = if (todo.done) "[V]" else "[ ]"
+            // For console only
+            val checkbox = when (todo.status) {
+                TodoStatus.NOT_STARTED -> "[ ]"
+                TodoStatus.IN_PROGRESS -> "[~]"
+                TodoStatus.SOMEDAY -> "[?]"
+                TodoStatus.DONE -> "[V]"
+            }
             println("$checkbox ${todo.title}")
         }
     }
@@ -49,7 +56,7 @@ class TodoMenu (private val repository: TodoRepository) {
         val title = readln()
 
         if (title.isNotBlank()){
-            todos.add(repository.insert(title))
+            repository.insert(title)
         }
         reload()
     }
@@ -73,7 +80,6 @@ class TodoMenu (private val repository: TodoRepository) {
         val id = checkNotNull(todo.id)
 
         repository.deleteTodo(id)
-        todos.removeAt(index)
         println("Slettet gjøremål ${todo.title}")
         reload()
     }
@@ -81,7 +87,7 @@ class TodoMenu (private val repository: TodoRepository) {
     private fun completeTodo(){
         var counter = 1
         for (todo in todos){
-            if (todo.done){ // Hvis uttrykket er sant, altså at todo.done == true.
+            if (todo.status == TodoStatus.DONE){
                 counter++
                 continue
             }
@@ -100,8 +106,7 @@ class TodoMenu (private val repository: TodoRepository) {
         val todo = todos[index]
         val id = checkNotNull(todo.id)
 
-        repository.markTodoAsDone(id)
-        todos[index] = todo.copy(done = true)
+        repository.updateStatus(id, TodoStatus.DONE)
         println("Ferdig: ${todo.title}")
         reload()
     }
@@ -133,7 +138,6 @@ class TodoMenu (private val repository: TodoRepository) {
         val id = checkNotNull(todo.id)
 
         repository.updateTodo(id, edit)
-        todos[index] = todo.copy(title = edit)
         println("Endret gjøremål ${todo.title} til ${edit}")
         reload()
     }
