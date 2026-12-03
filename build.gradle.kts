@@ -21,6 +21,9 @@ repositories {
 dependencies {
     implementation("org.xerial:sqlite-jdbc:3.54.1.0")
     testImplementation(kotlin("test"))
+    implementation("org.postgresql:postgresql:42.7.15")
+    implementation("org.flywaydb:flyway-core:13.13.0")
+    implementation("org.flywaydb:flyway-database-postgresql:13.13.0")
 }
 
 kotlin {
