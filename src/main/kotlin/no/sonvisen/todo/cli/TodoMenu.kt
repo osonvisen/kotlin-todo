@@ -1,5 +1,6 @@
 package no.sonvisen.todo.cli
 
+import jdk.javadoc.internal.doclets.formats.html.markup.HtmlStyles
 import no.sonvisen.todo.domain.TodoStatus
 import no.sonvisen.todo.persistence.TodoRepository
 
@@ -12,13 +13,15 @@ class TodoMenu (private val repository: TodoRepository) {
     }
 
     fun run() {
-        while (true){ // Starter menyen
+        while (true){
             println()
             println("1. Vis listen")
             println("2. Legg til et gjøremål")
-            println("3. Ferdigstille et gjøremål")
-            println("4. Slette et gjøremål")
-            println("5. Endre et gjøremål")
+            println("3. Endre tekst")
+            println("4. Endre status")
+            println("5. Ferdigstille")
+            println("6. Slette")
+
             println()
             println("0. Avslutt")
             print("Velg et tall: ")
@@ -26,9 +29,10 @@ class TodoMenu (private val repository: TodoRepository) {
             when (readln().trim()) {
                 "1" -> printTodos()
                 "2" -> addTodo()
-                "3" -> completeTodo()
-                "4" -> removeTodo()
-                "5" -> editTodo()
+                "3" -> editTodo()
+                "4" -> changeStatus()
+                "5" -> completeTodo()
+                "6" -> removeTodo()
                 "0" -> {
                     println("Hade bra!")
                     return
@@ -140,5 +144,43 @@ class TodoMenu (private val repository: TodoRepository) {
         repository.updateTodo(id, edit)
         println("Endret gjøremål ${todo.title} til ${edit}")
         reload()
+    }
+
+
+    private fun changeStatus(){
+        todos.forEachIndexed { index, todo ->
+            println("${index + 1}. ${todo.title}")
+        }
+        print("Hvilket nummer vil du endre status på? ")
+        val number = readln().trim().toIntOrNull()
+        if (number == null || number !in 1..todos.size){
+            print("Ugyldig tall.")
+            return
+        }
+        val todo = todos[number - 1]
+
+        val statuses = TodoStatus.entries
+        statuses.forEachIndexed { index, status ->
+            println("${index + 1}. ${label(status)}")
+        }
+        print("Velg ny status: ")
+        val choice = readln().trim().toIntOrNull()
+        if (choice == null || choice !in 1..todos.size){
+            println("Ugyldig tall.")
+            return
+        }
+        val newStatus = statuses[choice - 1]
+
+        repository.updateStatus(checkNotNull(todo.id), newStatus)
+        println("${todo.title}: ${label(newStatus)}")
+        reload()
+    }
+
+
+    private fun label(status: TodoStatus): String = when (status) {
+        TodoStatus.NOT_STARTED -> "Ikke påbegynt"
+        TodoStatus.IN_PROGRESS -> "Påbegynt"
+        TodoStatus.SOMEDAY -> "En dag / kanskje"
+        TodoStatus.DONE -> "Ferdig"
     }
 }
