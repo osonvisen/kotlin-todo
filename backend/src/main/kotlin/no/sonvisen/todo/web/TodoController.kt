@@ -5,6 +5,7 @@ import no.sonvisen.todo.domain.Todo
 import no.sonvisen.todo.persistence.TodoRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
@@ -18,7 +19,7 @@ import org.springframework.web.server.ResponseStatusException
 
 
 @RestController
-@RequestMapping("/api/todos")
+@RequestMapping("/api/todos", produces = [MediaType.APPLICATION_JSON_VALUE])
 class TodoController(private val repository: TodoRepository) {
     @GetMapping
     fun findAll(): List<Todo> = repository.findAllSorted()
