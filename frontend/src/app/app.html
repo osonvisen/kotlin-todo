@@ -1,0 +1,9 @@
+<h1>Gjøremål</h1>
+
+<ul>
+  @for (todo of todos(); track todo.id) {
+  <li>{{ todo.title }} ({{ todo.status }})</li>
+  } @empty {
+  <li>Ingen gjøremål ennå</li>
+  }
+</ul>
