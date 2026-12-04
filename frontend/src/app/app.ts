@@ -1,15 +1,35 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { TodoControllerService } from './core/api/generated';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { Todo, TodoControllerService } from './core/api/generated';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [FormsModule],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
   private readonly todoApi = inject(TodoControllerService);
-  protected readonly todos = toSignal(this.todoApi.findAll(), {initialValue: [] });
+
+  protected readonly todos = signal<Todo[]>([]);
+  protected readonly newTitle = signal('');
+
+  constructor() {
+    this.load();
+  }
+
+  protected add(): void {
+    const title = this.newTitle().trim();
+    if (!title) {
+      return;
+    }
+    this.todoApi.create({ createTodoRequest: { title } }).subscribe(() => {
+      this.newTitle.set('');
+      this.load();
+    });
+  }
+
+  private load(): void {
+    this.todoApi.findAll().subscribe((todos) => this.todos.set(todos));
+  }
 }
