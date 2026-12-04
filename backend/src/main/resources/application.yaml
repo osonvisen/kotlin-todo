@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: todo
+  datasource:
+    url: jdbc:postgresql://localhost:5433/todo
+    username: todo
+    password: todo # Local dev only
+
+server:
+  port: 8090

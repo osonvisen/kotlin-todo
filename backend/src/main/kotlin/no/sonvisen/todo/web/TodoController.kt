@@ -1,0 +1,53 @@
+package no.sonvisen.todo.web
+
+import jakarta.validation.Valid
+import no.sonvisen.todo.domain.Todo
+import no.sonvisen.todo.persistence.TodoRepository
+import org.springframework.data.repository.findByIdOrNull
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
+
+
+@RestController
+@RequestMapping("/api/todos")
+class TodoController(private val repository: TodoRepository) {
+    @GetMapping
+    fun findAll(): List<Todo> = repository.findAllSorted()
+
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    fun create(@Valid @RequestBody request: CreateTodoRequest): Todo =
+        repository.save(Todo(title = request.title.trim()))
+
+
+    @PatchMapping("/{id}")
+    fun update(@PathVariable id: Int, @Valid @RequestBody request: UpdateTodoRequest): Todo {
+        val todo = repository.findByIdOrNull(id)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+
+        val updated = todo.copy(
+            title = request.title?.trim() ?: todo.title,
+            status = request.status ?: todo.status,
+        )
+
+        return repository.save(updated)
+    }
+
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun delete(@PathVariable id: Int) {
+        if (!repository.existsById(id)) throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        repository.deleteById(id)
+    }
+}
