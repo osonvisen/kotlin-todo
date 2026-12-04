@@ -10,6 +10,7 @@ git_push.sh
 index.ts
 model/create-todo-request.ts
 model/models.ts
+model/todo-status.ts
 model/todo.ts
 model/update-todo-request.ts
 param.ts
