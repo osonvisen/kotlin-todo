@@ -7,19 +7,14 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { TodoStatus } from './todo-status';
 
 
 export interface Todo { 
     title: string;
-    status: TodoStatusEnum;
+    status: TodoStatus;
     id?: number | null;
 }
-export enum TodoStatusEnum {
-    NotStarted = 'NOT_STARTED',
-    InProgress = 'IN_PROGRESS',
-    Someday = 'SOMEDAY',
-    Done = 'DONE'
-};
 
 
 

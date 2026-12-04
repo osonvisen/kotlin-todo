@@ -7,18 +7,13 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { TodoStatus } from './todo-status';
 
 
 export interface UpdateTodoRequest { 
     title?: string | null;
-    status?: UpdateTodoRequestStatusEnum | null;
+    status?: TodoStatus | null;
 }
-export enum UpdateTodoRequestStatusEnum {
-    NotStarted = 'NOT_STARTED',
-    InProgress = 'IN_PROGRESS',
-    Someday = 'SOMEDAY',
-    Done = 'DONE'
-};
 
 
 
