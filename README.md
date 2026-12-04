@@ -320,7 +320,9 @@ The stack is the same as in my other projects: Kotlin and Spring Boot for the AP
 - [ ] Turn a todo into a project when it grows
 - [ ] Comments on a todo
 - [ ] Tags, also used for contexts such as `@pc` and `@phone`
+- [ ] Quick syntax when capturing: `Call Pål @phone #work +Moving` sets the context, a tag and the project from the text
 - [ ] Login, and a demo mode for visitors
+- [ ] Install the app on a phone (PWA), with push reminders: empty the inbox, the weekly review, and follow-ups that are due
 - [ ] Publish it on my website
 
 ## About me
