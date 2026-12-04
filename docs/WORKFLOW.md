@@ -14,6 +14,15 @@ This is a design document. It describes where the app is going, not what is buil
 | **4. Reflect** | Keep the lists up to date | Daily: empty the inbox. Weekly: review everything |
 | **5. Engage** | Choose what to do now | Next actions, filtered by context and time |
 
+## The start screen
+
+When the app opens, it offers two choices:
+
+- **Capture**: get a thought out of your head.
+- **Process the inbox**: clarify what has been captured, one item at a time. The button shows how many items are waiting, for example «Process the inbox (12)».
+
+More choices come later, such as **Next actions**. Each choice is its own page in the Angular app, with its own address (`/capture`, `/process`, `/next`).
+
 ## 1. Capture
 
 - One text field. Type and press Enter. Nothing else is asked.
