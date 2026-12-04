@@ -18,15 +18,25 @@ export class App {
     this.load();
   }
 
+
   protected add(): void {
     const title = this.newTitle().trim();
     if (!title) {
       return;
     }
-    this.todoApi.create({ createTodoRequest: { title } }).subscribe(() => {
-      this.newTitle.set('');
-      this.load();
+    this.todoApi.create({ createTodoRequest: { title } }).subscribe({
+      next: () => {
+        this.newTitle.set('');
+        this.load();
+      },
     });
+  }
+
+
+  protected remove(todo: Todo): void {
+    if (!confirm(`Slette "${todo.title}"?`)) return;
+
+    this.todoApi._delete({id: todo.id! }).subscribe({next: () => this.load() })
   }
 
   private load(): void {
