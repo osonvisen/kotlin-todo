@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TodoControllerService } from './core/api/generated';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   imports: [RouterOutlet],
@@ -8,5 +10,6 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('frontend');
+  private readonly todoApi = inject(TodoControllerService);
+  protected readonly todos = toSignal(this.todoApi.findAll(), {initialValue: [] });
 }
