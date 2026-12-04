@@ -1,0 +1,4 @@
+{
+  "/api": { "target": "http://localhost:8090", "secure": false },
+  "/v3/api-docs": { "target": "http://localhost:8090", "secure": false }
+}
