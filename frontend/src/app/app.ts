@@ -1,6 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Todo, TodoControllerService } from './core/api/generated';
+import {
+  InboxControllerService,
+  InboxItem,
+  Todo,
+  TodoControllerService,
+} from './core/api/generated';
 
 @Component({
   imports: [FormsModule],
@@ -9,37 +14,43 @@ import { Todo, TodoControllerService } from './core/api/generated';
   templateUrl: './app.html',
 })
 export class App {
+  private readonly inboxApi = inject(InboxControllerService);
   private readonly todoApi = inject(TodoControllerService);
 
+  protected readonly inbox = signal<InboxItem[]>([]);
   protected readonly todos = signal<Todo[]>([]);
   protected readonly newTitle = signal('');
 
   constructor() {
-    this.load();
+    this.loadInbox();
+    this.loadTodos();
   }
 
-
-  protected add(): void {
+  protected capture(): void {
     const title = this.newTitle().trim();
     if (!title) {
       return;
     }
-    this.todoApi.create({ createTodoRequest: { title } }).subscribe({
+    this.inboxApi.capture({ captureRequest: { title } }).subscribe({
       next: () => {
         this.newTitle.set('');
-        this.load();
+        this.loadInbox();
       },
     });
   }
 
-
   protected remove(todo: Todo): void {
-    if (!confirm(`Slette "${todo.title}"?`)) return;
-
-    this.todoApi._delete({id: todo.id! }).subscribe({next: () => this.load() })
+    if (!confirm(`Slette «${todo.title}»?`)) {
+      return;
+    }
+    this.todoApi.deleteTodo({ id: todo.id! }).subscribe({ next: () => this.loadTodos() });
   }
 
-  private load(): void {
-    this.todoApi.findAll().subscribe((todos) => this.todos.set(todos));
+  private loadInbox(): void {
+    this.inboxApi.listInbox().subscribe({ next: (items) => this.inbox.set(items) });
+  }
+
+  private loadTodos(): void {
+    this.todoApi.listTodos().subscribe({ next: (todos) => this.todos.set(todos) });
   }
 }
