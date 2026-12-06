@@ -22,17 +22,17 @@ import org.springframework.web.server.ResponseStatusException
 @RequestMapping("/api/todos", produces = [MediaType.APPLICATION_JSON_VALUE])
 class TodoController(private val repository: TodoRepository) {
     @GetMapping
-    fun findAll(): List<Todo> = repository.findAllSorted()
+    fun listTodos(): List<Todo> = repository.findAllSorted()
 
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@Valid @RequestBody request: CreateTodoRequest): Todo =
+    fun createTodo(@Valid @RequestBody request: CreateTodoRequest): Todo =
         repository.save(Todo(title = request.title.trim()))
 
 
     @PatchMapping("/{id}")
-    fun update(@PathVariable id: Int, @Valid @RequestBody request: UpdateTodoRequest): Todo {
+    fun updateTodo(@PathVariable id: Int, @Valid @RequestBody request: UpdateTodoRequest): Todo {
         val todo = repository.findByIdOrNull(id)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
@@ -47,7 +47,7 @@ class TodoController(private val repository: TodoRepository) {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun delete(@PathVariable id: Int) {
+    fun deleteTodo(@PathVariable id: Int) {
         if (!repository.existsById(id)) throw ResponseStatusException(HttpStatus.NOT_FOUND)
         repository.deleteById(id)
     }

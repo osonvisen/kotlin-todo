@@ -21,7 +21,7 @@ import org.springframework.web.server.ResponseStatusException
 class InboxController (private val repository: InboxRepository) {
 
     @GetMapping
-    fun findAll(): List<InboxItem> = repository.findAllByOrderByCapturedAtAsc()
+    fun listInbox(): List<InboxItem> = repository.findAllByOrderByCapturedAtAsc()
 
     @PostMapping
     @ResponseStatus (HttpStatus.CREATED)
@@ -30,7 +30,7 @@ class InboxController (private val repository: InboxRepository) {
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun delete(@PathVariable id: Int) {
+    fun deleteInboxItem(@PathVariable id: Int) {
         if (!repository.existsById(id)) throw ResponseStatusException(HttpStatus.NOT_FOUND)
         repository.deleteById(id)
     }
