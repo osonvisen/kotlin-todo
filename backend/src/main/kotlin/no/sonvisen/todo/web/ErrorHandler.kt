@@ -11,4 +11,8 @@ class ErrorHandler {
     @ExceptionHandler(InboxItemNotFoundException::class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     fun inboxItemNotFound(){}
+    @ExceptionHandler(IllegalArgumentException::class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    fun invalidRequest() {
+    }
 }

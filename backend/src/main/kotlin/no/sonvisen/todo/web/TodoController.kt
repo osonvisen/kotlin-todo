@@ -2,6 +2,7 @@ package no.sonvisen.todo.web
 
 import jakarta.validation.Valid
 import no.sonvisen.todo.domain.Todo
+import no.sonvisen.todo.domain.TodoStatus
 import no.sonvisen.todo.persistence.TodoRepository
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
@@ -33,20 +34,45 @@ class TodoController(private val repository: TodoRepository) {
         repository.save(Todo(title = request.title.trim()))
 
 
+    /*
+    * ##########  MARK AS WAITING ##########
+    * */
+    @PostMapping("/{id}/waiting")
+    fun markAsWaiting(@PathVariable id: Int, @Valid @RequestBody request: WaitingRequest): Todo {
+        val todo = repository.findByIdOrNull(id) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        return repository.save(
+            todo.copy(
+                status = TodoStatus.WAITING,
+                waitingFor = request.waitingFor?.trim(),
+                followUpOn = request.followUpOn,
+            )
+        )
+    }
+
+
+    /*
+    * ##########  UPDATE TODO ##########
+    * */
     @PatchMapping("/{id}")
     fun updateTodo(@PathVariable id: Int, @Valid @RequestBody request: UpdateTodoRequest): Todo {
         val todo = repository.findByIdOrNull(id)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
+        val status = request.status ?: todo.status
         val updated = todo.copy(
             title = request.title?.trim() ?: todo.title,
-            status = request.status ?: todo.status,
+            status = status,
+            waitingFor = if (status == TodoStatus.WAITING) todo.waitingFor else null,
+            followUpOn = if (status == TodoStatus.WAITING) todo.followUpOn else null,
         )
 
         return repository.save(updated)
     }
 
 
+    /*
+    * ##########  DELETE TODO ##########
+    * */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteTodo(@PathVariable id: Int) {
