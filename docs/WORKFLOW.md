@@ -149,6 +149,14 @@ Where:       next actions  /  waiting for  /  someday/maybe
 
 In the **Next actions** list there are only two things to do with a todo: **tick it off** when it is done, and maybe mark that it is **in progress**. Moving a todo to *Waiting for* or *Someday/maybe* is a move to another list. It is done while processing, or in a detail view, not from a checkbox.
 
+### Reference: the archive
+
+Some things need no action, but are worth keeping: a manual, a source, a contract, a recipe. In GTD this is **reference material**, kept in an archive that is easy to search.
+
+- An item goes to the archive while processing: *Does it need an action? No → Reference*.
+- A reference is not a todo. It has a title and can have a note, a link, and later an attached file.
+- The archive is its own list (and its own table), so it never mixes with what needs doing. It is searched, not reviewed.
+
 ## 4. Reflect
 
 - **Daily:** empty the inbox.
