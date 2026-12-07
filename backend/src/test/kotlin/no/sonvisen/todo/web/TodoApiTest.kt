@@ -65,6 +65,16 @@ class TodoApiTest @Autowired constructor(
     }
 
     @Test
+    fun `patching with a blank title is rejected and the todo keeps its title`() {
+        val id = createTodo("Write the report")
+
+        assertThat(mvc.patchJson("/api/todos/$id", """{"title": "   "}"""))
+            .hasStatus(HttpStatus.BAD_REQUEST)
+
+        assertThat(todoRepository.findByIdOrNull(id)?.title).isEqualTo("Write the report")
+    }
+
+    @Test
     fun `patching or deleting a todo that does not exist gives 404`() {
         assertThat(mvc.patchJson("/api/todos/$MISSING_ID", """{"status": "DONE"}"""))
             .hasStatus(HttpStatus.NOT_FOUND)
