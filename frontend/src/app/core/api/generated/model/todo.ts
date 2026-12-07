@@ -13,6 +13,8 @@ import { TodoStatus } from './todo-status';
 export interface Todo { 
     title: string;
     status: TodoStatus;
+    waitingFor?: string | null;
+    followUpOn?: string | null;
     id?: number | null;
 }
 

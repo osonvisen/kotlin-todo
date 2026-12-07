@@ -3,6 +3,7 @@ import { Inbox } from './pages/inbox/inbox';
 import { NextActions } from './pages/next-actions/next-actions';
 import { Process } from './pages/process/process';
 import { TodoDetail } from './pages/todo-detail/todo-detail';
+import { Waiting } from './pages/waiting/waiting';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'inbox', pathMatch: 'full' },
@@ -11,4 +12,5 @@ export const routes: Routes = [
   { path: 'inbox/process/:id', component: Process },
   { path: 'next', component: NextActions },
   { path: 'next/:id', component: TodoDetail },
+  { path: 'waiting', component: Waiting },
 ];

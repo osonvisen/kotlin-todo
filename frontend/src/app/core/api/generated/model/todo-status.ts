@@ -15,6 +15,8 @@ export enum TodoStatus {
 
     InProgress = 'IN_PROGRESS',
 
+    Waiting = 'WAITING',
+
     Someday = 'SOMEDAY',
 
     Done = 'DONE'

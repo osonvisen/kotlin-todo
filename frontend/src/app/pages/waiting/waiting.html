@@ -1,0 +1,11 @@
+<h1>Venter på</h1>
+<ul>
+  @for (todo of waiting(); track todo.id) {
+  <li [class.overdue]="todo.followUpOn! <= today">
+    <a [routerLink]="['/next', todo.id]">{{ todo.title }}</a>
+    <span class="details">{{ todo.waitingFor ?? 'Noen' }} · følg opp {{ todo.followUpOn }}</span>
+  </li>
+  } @empty {
+  <li>Du venter ikke på noe</li>
+  }
+</ul>

@@ -12,6 +12,18 @@
 <button type="button" [class.selected]="todo.status === TodoStatus.InProgress" (click)="setStatus(TodoStatus.InProgress)">Påbegynt</button>
 <button type="button" [class.selected]="todo.status === TodoStatus.Done" (click)="setStatus(TodoStatus.Done)">Ferdig</button>
 
+<h2>Venter på</h2>
+@if (todo.status === TodoStatus.Waiting) {
+<p>Venter på {{ todo.waitingFor ?? 'noen' }}. Følg opp {{ todo.followUpOn }}.</p>
+}
+<form (ngSubmit)="markAsWaiting()">
+  <label for="waiting-for">Hvem venter du på?</label>
+  <input id="waiting-for" name="waitingFor" [(ngModel)]="waitingFor" />
+  <label for="follow-up-on">Følg opp</label>
+  <input id="follow-up-on" name="followUpOn" type="date" [(ngModel)]="followUpOn" required />
+  <button type="submit">Venter på svar</button>
+</form>
+
 <h2>Flytt</h2>
 <button type="button" (click)="setStatus(TodoStatus.Someday)">Til En gang kanskje</button>
 <button type="button" (click)="remove()">Slett</button>
