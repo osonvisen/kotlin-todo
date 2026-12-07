@@ -1,7 +1,7 @@
 package no.sonvisen.todo.web
 
 import no.sonvisen.todo.IntegrationTest
-import no.sonvisen.todo.domain.InboxItem
+import no.sonvisen.todo.TestClock
 import no.sonvisen.todo.domain.TodoStatus
 import no.sonvisen.todo.persistence.InboxRepository
 import no.sonvisen.todo.persistence.TodoRepository
@@ -21,6 +21,7 @@ class InboxApiTest @Autowired constructor(
     private val mvc: MockMvcTester,
     private val inboxRepository: InboxRepository,
     private val todoRepository: TodoRepository,
+    private val clock: TestClock,
 ) {
     @BeforeEach
     fun cleanDatabase() {
@@ -29,21 +30,27 @@ class InboxApiTest @Autowired constructor(
     }
 
     @Test
-    fun `a captured thought appears in the inbox`() {
+    fun `a captured thought appears in the inbox with the time it was captured`() {
+        val now = Instant.parse("2026-03-01T10:15:00Z")
+        clock.setTo(now)
+
         val id = capture("Buy milk")
 
         assertThat(mvc.get().uri("/api/inbox"))
             .hasStatus(HttpStatus.OK)
             .bodyJson()
             .extractingPath("$[?(@.id == $id)].title").asArray().containsExactly("Buy milk")
+        assertThat(inboxRepository.findByIdOrNull(id)?.capturedAt).isEqualTo(now)
     }
 
     @Test
     fun `the inbox lists the oldest thought first`() {
-        // Saved newest first, so the ids run in the opposite order of the capture times.
-        // The API cannot set capturedAt, so the items are seeded through the repository.
-        inboxRepository.save(InboxItem(title = "Newer", capturedAt = Instant.parse("2026-01-02T09:00:00Z")))
-        inboxRepository.save(InboxItem(title = "Older", capturedAt = Instant.parse("2026-01-01T09:00:00Z")))
+        // Captured newest first, so the ids run in the opposite order of the capture times,
+        // and the test can tell sorting by time apart from sorting by id.
+        clock.setTo(Instant.parse("2026-01-02T09:00:00Z"))
+        capture("Newer")
+        clock.setTo(Instant.parse("2026-01-01T09:00:00Z"))
+        capture("Older")
 
         assertThat(mvc.get().uri("/api/inbox"))
             .hasStatus(HttpStatus.OK)
