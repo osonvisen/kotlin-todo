@@ -1,13 +1,24 @@
 <h1>Neste handlinger</h1>
+
+<div class="filters">
+  <button type="button" [class.selected]="statusFilter() === 'all'" (click)="statusFilter.set('all')">Alle</button>
+  <button type="button" [class.selected]="statusFilter() === TodoStatus.InProgress" (click)="statusFilter.set(TodoStatus.InProgress)">Påbegynt</button>
+  <button type="button" [class.selected]="statusFilter() === TodoStatus.NotStarted" (click)="statusFilter.set(TodoStatus.NotStarted)">Ikke startet</button>
+  <button type="button" [class.selected]="statusFilter() === TodoStatus.Done" (click)="statusFilter.set(TodoStatus.Done)">Ferdig</button>
+</div>
+
+@for (group of groups(); track group.area) {
+<h2>{{ group.area }} ({{ group.todos.length }})</h2>
 <ul>
-  @for (todo of nextActions(); track todo.id) {
+  @for (item of group.todos; track item.todo.id) {
   <li>
-    <a [routerLink]="['/next', todo.id]" [class.done]="todo.status === TodoStatus.Done">{{ todo.title }}</a>
-    @if (todo.status === TodoStatus.InProgress) {
-    <span class="in-progress"> - Påbegynt</span>
+    <a [routerLink]="['/next', item.todo.id]" [class.done]="item.todo.status === TodoStatus.Done">{{ item.action }}</a>
+    @if (item.todo.status === TodoStatus.InProgress) {
+    <span class="in-progress">Påbegynt</span>
     }
   </li>
-  } @empty {
-  <li>Ingen neste handlinger</li>
   }
 </ul>
+} @empty {
+<p>Ingen neste handlinger</p>
+}
