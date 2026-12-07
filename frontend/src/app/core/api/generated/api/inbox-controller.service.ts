@@ -31,6 +31,10 @@ export interface CaptureRequestParams {
     captureRequest: CaptureRequest;
 }
 
+export interface DeleteInboxItemRequestParams {
+    id: number;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -108,15 +112,20 @@ export class InboxControllerService extends BaseService {
     }
 
     /**
-     * @endpoint delete /api/inbox
+     * @endpoint delete /api/inbox/{id}
+     * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public deleteInboxItem(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public deleteInboxItem(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public deleteInboxItem(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public deleteInboxItem(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public deleteInboxItem(requestParameters: DeleteInboxItemRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
+    public deleteInboxItem(requestParameters: DeleteInboxItemRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
+    public deleteInboxItem(requestParameters: DeleteInboxItemRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
+    public deleteInboxItem(requestParameters: DeleteInboxItemRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const id = requestParameters?.id;
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling deleteInboxItem.');
+        }
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -142,7 +151,7 @@ export class InboxControllerService extends BaseService {
             }
         }
 
-        let localVarPath = `/api/inbox`;
+        let localVarPath = `/api/inbox/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int32"})}`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('delete', `${basePath}${localVarPath}`,
             {

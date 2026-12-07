@@ -28,7 +28,7 @@ class InboxController (private val repository: InboxRepository) {
     fun capture(@Valid @RequestBody request: CaptureRequest): InboxItem =
         repository.save(InboxItem(title = request.title.trim()))
 
-    @DeleteMapping
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteInboxItem(@PathVariable id: Int) {
         if (!repository.existsById(id)) throw ResponseStatusException(HttpStatus.NOT_FOUND)
