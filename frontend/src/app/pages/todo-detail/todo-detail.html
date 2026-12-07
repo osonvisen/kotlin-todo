@@ -1,0 +1,20 @@
+<a routerLink="/next">← Neste handlinger</a>
+
+@if (todo(); as todo) {
+<form (ngSubmit)="saveTitle()">
+  <label for="title">Tittel</label>
+  <input id="title" name="title" [(ngModel)]="title" />
+  <button type="submit">Lagre</button>
+</form>
+
+<h2>Status</h2>
+<button type="button" [class.selected]="todo.status === TodoStatus.NotStarted" (click)="setStatus(TodoStatus.NotStarted)">Ikke startet</button>
+<button type="button" [class.selected]="todo.status === TodoStatus.InProgress" (click)="setStatus(TodoStatus.InProgress)">Påbegynt</button>
+<button type="button" [class.selected]="todo.status === TodoStatus.Done" (click)="setStatus(TodoStatus.Done)">Ferdig</button>
+
+<h2>Flytt</h2>
+<button type="button" (click)="setStatus(TodoStatus.Someday)">Til En gang kanskje</button>
+<button type="button" (click)="remove()">Slett</button>
+} @else {
+<p>Laster …</p>
+}

@@ -1,0 +1,61 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  Todo,
+  TodoControllerService,
+  TodoStatus,
+  UpdateTodoRequest,
+} from '../../core/api/generated';
+
+@Component({
+  selector: 'app-todo-detail',
+  imports: [FormsModule, RouterLink],
+  templateUrl: './todo-detail.html',
+  styleUrl: './todo-detail.scss',
+})
+export class TodoDetail {
+  private readonly todoApi = inject(TodoControllerService);
+  private readonly router = inject(Router);
+  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+
+  protected readonly TodoStatus = TodoStatus;
+  protected readonly todo = signal<Todo | null>(null);
+  protected readonly title = signal('');
+
+  constructor() {
+    this.todoApi.getTodo({ id: this.id }).subscribe({ next: (todo) => this.show(todo) });
+  }
+
+  protected saveTitle(): void {
+    const title = this.title().trim();
+    if (!title) {
+      return;
+    }
+    this.update({ title });
+  }
+
+  protected setStatus(status: TodoStatus): void {
+    this.update({ status });
+  }
+
+  protected remove(): void {
+    if (!confirm(`Slette «${this.todo()?.title}»?`)) {
+      return;
+    }
+    this.todoApi.deleteTodo({ id: this.id }).subscribe({
+      next: () => this.router.navigate(['/next']),
+    });
+  }
+
+  private update(request: UpdateTodoRequest): void {
+    this.todoApi.updateTodo({ id: this.id, updateTodoRequest: request }).subscribe({
+      next: (todo) => this.show(todo),
+    });
+  }
+
+  private show(todo: Todo): void {
+    this.todo.set(todo);
+    this.title.set(todo.title);
+  }
+}

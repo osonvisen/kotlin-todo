@@ -24,6 +24,8 @@ class TodoController(private val repository: TodoRepository) {
     @GetMapping
     fun listTodos(): List<Todo> = repository.findAllSorted()
 
+    @GetMapping("/{id}")
+    fun getTodo(@PathVariable id: Int): Todo = repository.findByIdOrNull(id) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

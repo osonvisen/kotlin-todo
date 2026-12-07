@@ -28,6 +28,12 @@ More choices come later, such as **Next actions**. Each choice is its own page i
 - One text field. Type and press Enter. Nothing else is asked.
 - Capturing must be faster than not doing it, so nothing is decided here.
 - Everything lands in the **inbox**.
+- **Optional: which project it belongs to.** When you empty your head, you often think about one project at a time. The project can be added while capturing, but never has to be:
+  - as a prefix, the way I already write titles: `Teaching: solution for the web group`
+  - later with quick syntax: `Solution for the web group +Teaching`
+  - or by choosing from recent projects next to the capture field
+
+  The project is only a **suggestion**. While processing, it is chosen in advance, and can be changed.
 
 ## 2. Clarify: processing the inbox
 
@@ -138,6 +144,11 @@ The lists in the app are **views** of these fields:
 | **Projects** | Projects in up to three levels, each with its next actions |
 | **Someday/maybe** | Ideas and things for later |
 
+### Projects
+
+- A project page has its own capture field. A thought that clearly belongs to a project that already exists can go **straight into it** as a next action, without passing through the inbox. It has already been clarified.
+- While processing, a next action can get a **context** that says what it needs: `@email` for «Send the offer to Per», `@phone` for «Call Terje», `@pc`, `@errands`. Next actions can then be shown by context, so that when you have the phone in your hand, you see every call you need to make.
+
 ### What this means for the status
 
 Some statuses are progress, others are where a todo lives:
@@ -148,6 +159,14 @@ Where:       next actions  /  waiting for  /  someday/maybe
 ```
 
 In the **Next actions** list there are only two things to do with a todo: **tick it off** when it is done, and maybe mark that it is **in progress**. Moving a todo to *Waiting for* or *Someday/maybe* is a move to another list. It is done while processing, or in a detail view, not from a checkbox.
+
+### Reference: the archive
+
+Some things need no action, but are worth keeping: a manual, a source, a contract, a recipe. In GTD this is **reference material**, kept in an archive that is easy to search.
+
+- An item goes to the archive while processing: *Does it need an action? No → Reference*.
+- A reference is not a todo. It has a title and can have a note, a link, and later an attached file.
+- The archive is its own list (and its own table), so it never mixes with what needs doing. It is searched, not reviewed.
 
 ## 4. Reflect
 
