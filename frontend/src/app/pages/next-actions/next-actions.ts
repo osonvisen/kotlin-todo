@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Todo, TodoControllerService } from '../../core/api/generated';
+import { Todo, TodoControllerService, TodoStatus } from '../../core/api/generated';
 
 @Component({
   selector: 'app-next-actions',
@@ -8,8 +8,8 @@ import { Todo, TodoControllerService } from '../../core/api/generated';
 })
 export class NextActions {
   private readonly todoApi = inject(TodoControllerService);
-
   protected readonly todos = signal<Todo[]>([]);
+  protected readonly TodoStatus = TodoStatus;
 
   constructor() {
     this.load();
@@ -20,6 +20,12 @@ export class NextActions {
       return;
     }
     this.todoApi.deleteTodo({ id: todo.id! }).subscribe({ next: () => this.load() });
+  }
+
+  protected toggleDone(todo: Todo): void {
+    const status = todo.status === TodoStatus.Done ? TodoStatus.NotStarted : TodoStatus.Done;
+    this.todoApi.updateTodo({id: todo.id!, updateTodoRequest: { status } }).subscribe({next: () => this.load(),
+      });
   }
 
   private load(): void {
