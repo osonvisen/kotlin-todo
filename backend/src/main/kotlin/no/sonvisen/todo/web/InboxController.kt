@@ -1,7 +1,9 @@
 package no.sonvisen.todo.web
 
 import jakarta.validation.Valid
+import no.sonvisen.todo.application.InboxProcessor
 import no.sonvisen.todo.domain.InboxItem
+import no.sonvisen.todo.domain.Todo
 import no.sonvisen.todo.persistence.InboxRepository
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -18,8 +20,10 @@ import org.springframework.web.server.ResponseStatusException
 
 @RestController
 @RequestMapping("/api/inbox", produces = [MediaType.APPLICATION_JSON_VALUE])
-class InboxController (private val repository: InboxRepository) {
-
+class InboxController (
+    private val repository: InboxRepository,
+    private val processor: InboxProcessor,
+    ) {
     @GetMapping
     fun listInbox(): List<InboxItem> = repository.findAllByOrderByCapturedAtAsc()
 
@@ -27,6 +31,12 @@ class InboxController (private val repository: InboxRepository) {
     @ResponseStatus (HttpStatus.CREATED)
     fun capture(@Valid @RequestBody request: CaptureRequest): InboxItem =
         repository.save(InboxItem(title = request.title.trim()))
+
+    @PostMapping("/{id}/done")
+    fun markAsDone(@PathVariable id: Int): Todo = processor.makeNextAction(id)
+
+    @PostMapping("/{id}/next-action")
+    fun makeNextAction(@PathVariable id: Int): Todo = processor.makeNextAction(id)
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
