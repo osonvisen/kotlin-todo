@@ -110,8 +110,8 @@ If something takes less than two minutes, it is faster to do it than to organize
 
 - The processing screen has a **two-minute countdown**.
 - Start it, do the task, and tick it off. It is saved as **done** and never lands on a list.
-
-*Open question:* What happens when the two minutes run out before the task is done? Keep going, or turn it into a next action?
+- The countdown is a help, not a lock. You can tick it off at any time.
+- When the time runs out, nothing is forced. The clock says the time is up and asks: **done anyway**, or **make it a next action**? Maybe you only forgot to watch the clock, or you are a few seconds from done.
 
 ## 3. Organize: the outcomes
 
@@ -160,6 +160,5 @@ Choose from *Next actions*, filtered by where you are (context), how much time y
 
 ## Open questions
 
-- What happens when the two-minute countdown runs out?
 - Is *in progress* worth keeping, or is it enough to tick things off?
 - How should recurrence work: a new todo when the old one is done, or on fixed dates?
