@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 enum class TodoStatus {
     NOT_STARTED,
     IN_PROGRESS,
+    WAITING,
     SOMEDAY,
     DONE,
 }
