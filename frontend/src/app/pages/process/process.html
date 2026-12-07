@@ -1,0 +1,36 @@
+@if (!loaded()) {
+<p>Laster …</p>
+} @else if (current(); as item) {
+<header>
+  @if (!singleId) {
+  <span>Punkt {{ position() }} av {{ total() }}</span>
+  }
+  <a routerLink="/inbox" aria-label="Lukk">✕</a>
+</header>
+
+<h1>{{ item.title }}</h1>
+
+@switch (question()) {
+@case ('actionable') {
+<p>Krever det handling?</p>
+<button type="button" (click)="trash(item)">Nei, slett</button>
+<button type="button" (click)="question.set('twoMinutes')">Ja</button>
+}
+@case ('twoMinutes') {
+<p>Tar det under to minutter?</p>
+<button type="button" (click)="done(item)">Ja, jeg har gjort det</button>
+<button type="button" (click)="askForNextAction(item)">Nei, legg det i neste handlinger</button>
+}
+@case ('nextAction') {
+<form (ngSubmit)="nextAction(item)">
+  <label for="next-title">Hva er den neste konkrete handlingen?</label>
+  <input id="next-title" name="nextTitle" [(ngModel)]="nextTitle" />
+  <button type="submit">Lagre som neste handling</button>
+</form>
+
+}
+}
+} @else {
+<h1>Innboksen er tom 🎉</h1>
+<a routerLink="/next">Se neste handlinger</a>
+}

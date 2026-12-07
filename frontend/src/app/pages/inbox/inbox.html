@@ -1,0 +1,16 @@
+<form (ngSubmit)="capture()">
+  <input name="title" [(ngModel)]="newTitle" placeholder="Hva tenker du på?" />
+  <button type="submit">Fang</button>
+</form>
+
+<h1>Innboks ({{ items().length }})</h1>
+@if (items().length > 0) {
+<a class="cta" routerLink="/inbox/process">▶ Gå gjennom innboksen ({{ items().length }})</a>
+}
+<ul>
+  @for (item of items(); track item.id) {
+  <li><a [routerLink]="['/inbox/process', item.id]">{{ item.title }}</a></li>
+  } @empty {
+  <li>Innboksen er tom 🎉</li>
+  }
+</ul>

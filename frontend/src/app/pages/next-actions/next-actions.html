@@ -1,0 +1,11 @@
+<h1>Neste handlinger</h1>
+<ul>
+  @for (todo of todos(); track todo.id) {
+  <li>
+    {{ todo.title }}
+    <button type="button" (click)="remove(todo)" aria-label="Slett">🗑️</button>
+  </li>
+  } @empty {
+  <li>Ingen neste handlinger</li>
+  }
+</ul>

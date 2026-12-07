@@ -3,13 +3,17 @@ README.md
 api.base.service.ts
 api.module.ts
 api/api.ts
+api/inbox-controller.service.ts
 api/todo-controller.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/capture-request.ts
 model/create-todo-request.ts
+model/inbox-item.ts
 model/models.ts
+model/next-action-request.ts
 model/todo-status.ts
 model/todo.ts
 model/update-todo-request.ts

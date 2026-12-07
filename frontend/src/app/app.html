@@ -1,17 +1,8 @@
-<h1>Gjøremål</h1>
+<nav>
+  <a routerLink="/inbox" routerLinkActive="active">Innboks</a>
+  <a routerLink="/next" routerLinkActive="active">Neste handlinger</a>
+</nav>
 
-<form (ngSubmit)="add()">
-  <input name="title" [(ngModel)]="newTitle" placeholder="Hva må gjøres?" />
-  <button type="submit">Legg til</button>
-</form>
-
-<ul>
-  @for (todo of todos(); track todo.id) {
-  <li>
-    {{ todo.title }} ({{ todo.status }})
-    <button type="button" (click)="remove(todo)" aria-label="Slett">🗑️</button>
-  </li>
-  } @empty {
-  <li>Ingen gjøremål ennå</li>
-  }
-</ul>
+<main>
+  <router-outlet />
+</main>
