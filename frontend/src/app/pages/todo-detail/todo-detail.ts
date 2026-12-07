@@ -23,10 +23,16 @@ export class TodoDetail {
   protected readonly todo = signal<Todo | null>(null);
   protected readonly title = signal('');
 
+  protected readonly waitingFor = signal('');
+  protected readonly followUpOn = signal('');
+
   constructor() {
     this.todoApi.getTodo({ id: this.id }).subscribe({ next: (todo) => this.show(todo) });
   }
 
+  /*
+   * ---------- SAVE TITLE ----------
+   * */
   protected saveTitle(): void {
     const title = this.title().trim();
     if (!title) {
@@ -35,10 +41,26 @@ export class TodoDetail {
     this.update({ title });
   }
 
+  /*
+   * ---------- SET STATUS ----------
+   * */
   protected setStatus(status: TodoStatus): void {
     this.update({ status });
   }
 
+
+  protected markAsWaiting(): void {
+    const followUpOn = this.followUpOn();
+    if (!followUpOn) return;
+
+    const waitingFor = this.waitingFor().trim() || undefined;
+    this.todoApi.markAsWaiting({id: this.id, waitingRequest: {waitingFor, followUpOn}}).subscribe({next: (todo) => this.show(todo)});
+  }
+
+
+  /*
+   * ---------- REMOVE ----------
+   * */
   protected remove(): void {
     if (!confirm(`Slette «${this.todo()?.title}»?`)) {
       return;
@@ -48,6 +70,9 @@ export class TodoDetail {
     });
   }
 
+  /*
+   * ---------- UPDATE ----------
+   * */
   private update(request: UpdateTodoRequest): void {
     this.todoApi.updateTodo({ id: this.id, updateTodoRequest: request }).subscribe({
       next: (todo) => this.show(todo),
@@ -57,5 +82,7 @@ export class TodoDetail {
   private show(todo: Todo): void {
     this.todo.set(todo);
     this.title.set(todo.title);
+    this.waitingFor.set(todo.waitingFor ?? '');
+    this.followUpOn.set(todo.followUpOn ?? '');
   }
 }

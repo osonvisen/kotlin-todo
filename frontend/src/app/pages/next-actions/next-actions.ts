@@ -26,7 +26,8 @@ export class NextActions {
     const filter = this.statusFilter();
     const todos = this.todos()
       .filter((todo) => todo.status !== TodoStatus.Someday)
-      .filter((todo) => filter === 'all' || todo.status === filter);
+      .filter((todo) => filter === 'all' || todo.status === filter)
+      .filter((todo) => todo.status !== TodoStatus.Someday && todo.status !== TodoStatus.Waiting);
 
     const groups = new Map<string, Group>();
     for (const todo of todos) {
