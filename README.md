@@ -84,6 +84,15 @@ docker compose down        # stops the database, keeps the data
 docker compose down -v     # stops the database and deletes all data
 ```
 
+### Running the tests
+
+```bash
+cd backend
+./gradlew test
+```
+
+Docker must be running. The tests start their own PostgreSQL 18 in a throwaway container (with Testcontainers) and never touch the local database on port 5433, so they can run while the app is running. They call the API over HTTP the way a client does, and check both the response and what ends up in the database.
+
 ## The API
 
 ### Inbox
@@ -321,7 +330,7 @@ The goal is a web app that runs as a **live demo** on my own website:
 - [x] Angular frontend
 - [x] An inbox: capture everything first, sort it later
 - [x] Process the inbox one item at a time: delete, done in two minutes, or a concrete next action
-- [ ] Tests
+- [x] Tests
 - [ ] A two-minute countdown, and the flowchart as a guide while processing
 - [ ] Tick off next actions as done
 - [ ] Angular Material

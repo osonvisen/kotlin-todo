@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
+import java.time.Clock
+import java.time.Instant
 
 
 @RestController
@@ -23,6 +25,7 @@ import org.springframework.web.server.ResponseStatusException
 class InboxController (
     private val repository: InboxRepository,
     private val processor: InboxProcessor,
+    private val clock: Clock,
     ) {
     @GetMapping
     fun listInbox(): List<InboxItem> = repository.findAllByOrderByCapturedAtAsc()
@@ -30,7 +33,7 @@ class InboxController (
     @PostMapping
     @ResponseStatus (HttpStatus.CREATED)
     fun capture(@Valid @RequestBody request: CaptureRequest): InboxItem =
-        repository.save(InboxItem(title = request.title.trim()))
+        repository.save(InboxItem(title = request.title.trim(), capturedAt = Instant.now(clock)))
 
     @PostMapping("/{id}/done")
     fun markAsDone(@PathVariable id: Int): Todo = processor.markAsDone(id)
