@@ -16,11 +16,11 @@ The app follows the first steps of Getting Things Done:
 Does it need an action?
 ├─ No  → delete it
 └─ Yes → Less than two minutes?
-         ├─ Yes → do it now, and it is saved as done
+         ├─ Yes → do it now (with a two-minute countdown), and it is saved as done
          └─ No  → What is the next concrete action?  → it becomes a next action
 ```
 
-The **Next actions** page shows the todos.
+The **Next actions** page shows the todos. Tick one off when it is done, and it moves to the bottom of the list.
 
 A todo has one of four statuses:
 
@@ -331,8 +331,9 @@ The goal is a web app that runs as a **live demo** on my own website:
 - [x] An inbox: capture everything first, sort it later
 - [x] Process the inbox one item at a time: delete, done in two minutes, or a concrete next action
 - [x] Tests
-- [ ] A two-minute countdown, and the flowchart as a guide while processing
-- [ ] Tick off next actions as done
+- [x] A two-minute countdown while processing
+- [x] Tick off next actions as done
+- [ ] The flowchart as a guide while processing
 - [ ] Angular Material
 - [ ] The rest of the flowchart: someday/maybe, reference, delegate (waiting for), calendar, defer, recurrence
 - [ ] Projects with todos and sub-projects, in up to three levels (the table is ready)

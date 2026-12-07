@@ -2,7 +2,13 @@
 <ul>
   @for (todo of todos(); track todo.id) {
   <li>
-    {{ todo.title }}
+    <input
+      type="checkbox"
+      [checked]="todo.status === TodoStatus.Done"
+      (change)="toggleDone(todo)"
+      [attr.aria-label]="'Ferdig: ' + todo.title"
+    />
+    <span [class.done]="todo.status === TodoStatus.Done">{{ todo.title }}</span>
     <button type="button" (click)="remove(todo)" aria-label="Slett">🗑️</button>
   </li>
   } @empty {
