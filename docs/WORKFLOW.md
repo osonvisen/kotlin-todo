@@ -31,13 +31,32 @@ More choices come later, such as **Next actions**. Each choice is its own page i
 
 ## 2. Clarify: processing the inbox
 
+### The pages
+
+| Page | Address | What it shows |
+|---|---|---|
+| Inbox | `/inbox` | The capture field, a **Process the inbox (5)** button, and the items, oldest first |
+| Processing | `/inbox/process` | One item at a time |
+| Next actions | `/next` | The todos (later grouped by context) |
+
+The items in the inbox are not edited or ticked off there. Every decision is made while processing.
+
+### Two ways into processing
+
+The processing page is the same either way. Only the start and the end differ:
+
+| Started with | After a decision |
+|---|---|
+| **Process the inbox** (the main call to action) | The next item appears right away, oldest first, until the inbox is empty. Then a «Done! 🎉» page |
+| **Tapping one item** in the inbox | Back to the inbox overview |
+
 ### One item at a time
 
-Processing has its own screen. It shows **only the first item** in the inbox, and hides the rest, so you can focus on one decision at a time.
+Processing shows **only one item**, and hides the rest, so you can focus on one decision at a time.
 
-- The screen shows how far you have come, for example «3 of 12».
-- When a decision is made, the next item appears.
-- The inbox is empty when every item has been decided on.
+- In the full review, the screen shows how far you have come, for example «3 of 12».
+- A close button ends the review at any time. Items not processed stay in the inbox.
+- There is **no skip button**. GTD processes the inbox from the top, one item at a time, and never puts anything back, so the uncomfortable items do not stay there for weeks. Tapping a single item is the exception, for when something is urgent.
 
 ### The flowchart as a guide
 
@@ -142,6 +161,5 @@ Choose from *Next actions*, filtered by where you are (context), how much time y
 ## Open questions
 
 - What happens when the two-minute countdown runs out?
-- Can you skip an item while processing and come back to it?
 - Is *in progress* worth keeping, or is it enough to tick things off?
 - How should recurrence work: a new todo when the old one is done, or on fixed dates?
