@@ -1,5 +1,17 @@
+.filters {
+  margin-bottom: 1em;
+}
+
+.selected {
+  font-weight: bold;
+  outline: 2px solid currentColor;
+}
 
 .done {
   text-decoration: line-through;
   opacity: 0.6;
+}
+.in-progress {
+  font-size: 0.8em;
+  margin-left: 0.5em;
 }
