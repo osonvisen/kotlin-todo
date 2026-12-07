@@ -1,25 +1,8 @@
-<form (ngSubmit)="capture()">
-  <input name="title" [(ngModel)]="newTitle" placeholder="Hva tenker du på?" />
-  <button type="submit">Fang</button>
-</form>
+<nav>
+  <a routerLink="/inbox" routerLinkActive="active">Innboks</a>
+  <a routerLink="/next" routerLinkActive="active">Neste handlinger</a>
+</nav>
 
-<h2>Innboks ({{ inbox().length }})</h2>
-<ul>
-  @for (item of inbox(); track item.id) {
-  <li>{{ item.title }}</li>
-  } @empty {
-  <li>Innboksen er tom 🎉</li>
-  }
-</ul>
-
-<h2>Gjøremål</h2>
-<ul>
-  @for (todo of todos(); track todo.id) {
-  <li>
-    {{ todo.title }}
-    <button type="button" (click)="remove(todo)" aria-label="Slett">🗑️</button>
-  </li>
-  } @empty {
-  <li>Ingen gjøremål ennå</li>
-  }
-</ul>
+<main>
+  <router-outlet />
+</main>

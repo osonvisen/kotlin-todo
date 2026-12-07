@@ -1,0 +1,13 @@
+<form (ngSubmit)="capture()">
+  <input name="title" [(ngModel)]="newTitle" placeholder="Hva tenker du på?" />
+  <button type="submit">Fang</button>
+</form>
+
+<h1>Innboks ({{ items().length }})</h1>
+<ul>
+  @for (item of items(); track item.id) {
+  <li>{{ item.title }}</li>
+  } @empty {
+  <li>Innboksen er tom 🎉</li>
+  }
+</ul>
