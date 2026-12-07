@@ -18,8 +18,21 @@
 }
 @case ('twoMinutes') {
 <p>Tar det under to minutter?</p>
-<button type="button" (click)="done(item)">Ja, jeg har gjort det</button>
-<button type="button" (click)="askForNextAction(item)">Nei, legg det i neste handlinger</button>
+<button type="button" (click)="startCountdown()">Ja, start nedtelling</button>
+<button type="button" (click)="askForNextAction(item)">Nei</button>
+<button type="button" (click)="done(item)">Det er allerede gjort</button>
+}
+
+@case ('countdown') {
+<p class="clock" [class.time-up]="timeUp()">{{ clock() }}</p>
+@if (timeUp()) {
+<p>Tiden er ute. Ble du ferdig?</p>
+<button type="button" (click)="done(item)">Ferdig likevel</button>
+<button type="button" (click)="askForNextAction(item)">Gjør det til en neste handling</button>
+} @else {
+<button type="button" (click)="done(item)">Ferdig ✓</button>
+}
+
 }
 @case ('nextAction') {
 <form (ngSubmit)="nextAction(item)">
@@ -27,8 +40,8 @@
   <input id="next-title" name="nextTitle" [(ngModel)]="nextTitle" />
   <button type="submit">Lagre som neste handling</button>
 </form>
-
 }
+
 }
 } @else {
 <h1>Innboksen er tom 🎉</h1>
