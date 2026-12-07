@@ -33,10 +33,10 @@ class InboxController (
         repository.save(InboxItem(title = request.title.trim()))
 
     @PostMapping("/{id}/done")
-    fun markAsDone(@PathVariable id: Int): Todo = processor.makeNextAction(id)
+    fun markAsDone(@PathVariable id: Int): Todo = processor.markAsDone(id)
 
     @PostMapping("/{id}/next-action")
-    fun makeNextAction(@PathVariable id: Int): Todo = processor.makeNextAction(id)
+    fun makeNextAction(@PathVariable id: Int, @Valid @RequestBody request: NextActionRequest): Todo = processor.makeNextAction(id, request.title)
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

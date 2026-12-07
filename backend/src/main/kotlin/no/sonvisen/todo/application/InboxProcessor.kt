@@ -14,14 +14,14 @@ class InboxProcessor(
     private val todoRepository: TodoRepository,
 ) {
     @Transactional
-    fun markAsDone(id: Int): Todo = turnIntoTodo(id, TodoStatus.DONE)
+    fun markAsDone(id: Int): Todo = turnIntoTodo(id, TodoStatus.DONE, title = null)
 
     @Transactional
-    fun makeNextAction(id: Int): Todo = turnIntoTodo(id, TodoStatus.NOT_STARTED)
+    fun makeNextAction(id: Int, title: String): Todo = turnIntoTodo(id, TodoStatus.NOT_STARTED, title)
 
-    private fun turnIntoTodo(id: Int, status: TodoStatus): Todo {
+    private fun turnIntoTodo(id: Int, status: TodoStatus, title: String?): Todo {
         val item = inboxRepository.findByIdOrNull(id) ?: throw InboxItemNotFoundException(id)
-        val todo = todoRepository.save(Todo(title = item.title, status = status))
+        val todo = todoRepository.save(Todo(title = title?.trim() ?: item.title, status = status))
         inboxRepository.delete(item)
         return todo
     }

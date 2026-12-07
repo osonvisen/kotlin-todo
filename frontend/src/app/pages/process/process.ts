@@ -2,12 +2,15 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { InboxControllerService, InboxItem } from '../../core/api/generated';
+import { FormsModule } from '@angular/forms';
 
-type Question = 'actionable' | 'twoMinutes';
+type Question = 'actionable' | 'twoMinutes' | 'nextAction';
+
+
 
 @Component({
   selector: 'app-process',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './process.html',
   styleUrl: './process.scss',
 })
@@ -22,6 +25,7 @@ export class Process {
   protected readonly total = signal(0);
   protected readonly loaded = signal(false);
   protected readonly question = signal<Question>('actionable');
+  protected readonly nextTitle = signal('');
 
   protected readonly current = computed(() =>
     this.singleId ? this.items().find((item) => item.id === this.singleId) : this.items()[0],
@@ -46,8 +50,16 @@ export class Process {
     this.decide(this.inboxApi.markAsDone({ id: item.id! }));
   }
 
+  protected askForNextAction(item: InboxItem): void {
+    this.nextTitle.set(item.title);
+    this.question.set('nextAction');
+  }
+
   protected nextAction(item: InboxItem): void {
-    this.decide(this.inboxApi.makeNextAction({ id: item.id! }));
+    const title = this.nextTitle().trim();
+    if (!title) return;
+
+    this.decide(this.inboxApi.makeNextAction({id: item.id!, nextActionRequest: {title}}));
   }
 
   private decide(request: Observable<unknown>): void {

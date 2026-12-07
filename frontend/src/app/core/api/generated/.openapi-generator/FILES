@@ -13,6 +13,7 @@ model/capture-request.ts
 model/create-todo-request.ts
 model/inbox-item.ts
 model/models.ts
+model/next-action-request.ts
 model/todo-status.ts
 model/todo.ts
 model/update-todo-request.ts

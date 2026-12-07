@@ -19,7 +19,15 @@
 @case ('twoMinutes') {
 <p>Tar det under to minutter?</p>
 <button type="button" (click)="done(item)">Ja, jeg har gjort det</button>
-<button type="button" (click)="nextAction(item)">Nei, legg det i neste handlinger</button>
+<button type="button" (click)="askForNextAction(item)">Nei, legg det i neste handlinger</button>
+}
+@case ('nextAction') {
+<form (ngSubmit)="nextAction(item)">
+  <label for="next-title">Hva er den neste konkrete handlingen?</label>
+  <input id="next-title" name="nextTitle" [(ngModel)]="nextTitle" />
+  <button type="submit">Lagre som neste handling</button>
+</form>
+
 }
 }
 } @else {

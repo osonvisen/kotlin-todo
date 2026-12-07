@@ -21,6 +21,8 @@ import { CaptureRequest } from '../model/capture-request';
 // @ts-ignore
 import { InboxItem } from '../model/inbox-item';
 // @ts-ignore
+import { NextActionRequest } from '../model/next-action-request';
+// @ts-ignore
 import { Todo } from '../model/todo';
 
 // @ts-ignore
@@ -39,6 +41,7 @@ export interface DeleteInboxItemRequestParams {
 
 export interface MakeNextActionRequestParams {
     id: number;
+    nextActionRequest: NextActionRequest;
 }
 
 export interface MarkAsDoneRequestParams {
@@ -242,6 +245,10 @@ export class InboxControllerService extends BaseService {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling makeNextAction.');
         }
+        const nextActionRequest = requestParameters?.nextActionRequest;
+        if (nextActionRequest === null || nextActionRequest === undefined) {
+            throw new Error('Required parameter nextActionRequest was null or undefined when calling makeNextAction.');
+        }
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -256,6 +263,15 @@ export class InboxControllerService extends BaseService {
 
         const localVarTransferCache: boolean = options?.transferCache ?? true;
 
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
 
         let responseType_: 'text' | 'json' | 'blob' = 'json';
         if (localVarHttpHeaderAcceptSelected) {
@@ -273,6 +289,7 @@ export class InboxControllerService extends BaseService {
         return this.httpClient.request<Todo>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                body: nextActionRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
