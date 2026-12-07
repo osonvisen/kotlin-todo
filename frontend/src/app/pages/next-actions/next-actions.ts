@@ -1,9 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { Todo, TodoControllerService, TodoStatus } from '../../core/api/generated';
+import {RouterLink} from '@angular/router';
 
 @Component({
   selector: 'app-next-actions',
   templateUrl: './next-actions.html',
+  imports: [RouterLink],
   styleUrl: './next-actions.scss',
 })
 export class NextActions {
@@ -15,18 +17,9 @@ export class NextActions {
     this.load();
   }
 
-  protected remove(todo: Todo): void {
-    if (!confirm(`Slette «${todo.title}»?`)) {
-      return;
-    }
-    this.todoApi.deleteTodo({ id: todo.id! }).subscribe({ next: () => this.load() });
-  }
-
-  protected toggleDone(todo: Todo): void {
-    const status = todo.status === TodoStatus.Done ? TodoStatus.NotStarted : TodoStatus.Done;
-    this.todoApi.updateTodo({id: todo.id!, updateTodoRequest: { status } }).subscribe({next: () => this.load(),
-      });
-  }
+  protected readonly nextActions = computed(() =>
+    this.todos().filter((todo) => todo.status !== TodoStatus.Someday),
+  );
 
   private load(): void {
     this.todoApi.listTodos().subscribe({ next: (todos) => this.todos.set(todos) });

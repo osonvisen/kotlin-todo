@@ -1,15 +1,11 @@
 <h1>Neste handlinger</h1>
 <ul>
-  @for (todo of todos(); track todo.id) {
+  @for (todo of nextActions(); track todo.id) {
   <li>
-    <input
-      type="checkbox"
-      [checked]="todo.status === TodoStatus.Done"
-      (change)="toggleDone(todo)"
-      [attr.aria-label]="'Ferdig: ' + todo.title"
-    />
-    <span [class.done]="todo.status === TodoStatus.Done">{{ todo.title }}</span>
-    <button type="button" (click)="remove(todo)" aria-label="Slett">🗑️</button>
+    <a [routerLink]="['/next', todo.id]" [class.done]="todo.status === TodoStatus.Done">{{ todo.title }}</a>
+    @if (todo.status === TodoStatus.InProgress) {
+    <span class="in-progress"> - Påbegynt</span>
+    }
   </li>
   } @empty {
   <li>Ingen neste handlinger</li>
