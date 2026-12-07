@@ -1,10 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InboxControllerService, InboxItem } from '../../core/api/generated';
+import {RouterLink} from '@angular/router'
+
 
 @Component({
   selector: 'app-inbox',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink, FormsModule],
   templateUrl: './inbox.html',
   styleUrl: './inbox.scss',
 })

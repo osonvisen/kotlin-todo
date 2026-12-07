@@ -4,9 +4,12 @@
 </form>
 
 <h1>Innboks ({{ items().length }})</h1>
+@if (items().length > 0) {
+<a class="cta" routerLink="/inbox/process">▶ Gå gjennom innboksen ({{ items().length }})</a>
+}
 <ul>
   @for (item of items(); track item.id) {
-  <li>{{ item.title }}</li>
+  <li><a [routerLink]="['/inbox/process', item.id]">{{ item.title }}</a></li>
   } @empty {
   <li>Innboksen er tom 🎉</li>
   }
