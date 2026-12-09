@@ -2,11 +2,26 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InboxControllerService, InboxItem } from '../../core/api/generated';
 import {RouterLink} from '@angular/router'
+import { DatePipe } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
 
 
 @Component({
   selector: 'app-inbox',
-  imports: [FormsModule, RouterLink, FormsModule],
+  imports: [
+    FormsModule,
+    RouterLink,
+    DatePipe,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatListModule,
+  ],
   templateUrl: './inbox.html',
   styleUrl: './inbox.scss',
 })

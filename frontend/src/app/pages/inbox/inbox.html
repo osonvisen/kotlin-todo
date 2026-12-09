@@ -1,16 +1,26 @@
-<form (ngSubmit)="capture()">
-  <input name="title" [(ngModel)]="newTitle" placeholder="Hva tenker du på?" />
-  <button type="submit">Fang</button>
+<form class="capture" (ngSubmit)="capture()">
+  <mat-form-field appearance="outline" class="capture-field">
+    <mat-label>Hva tenker du på?</mat-label>
+    <input matInput name="title" [(ngModel)]="newTitle" autocomplete="off" />
+  </mat-form-field>
+  <button mat-flat-button type="submit">Fang</button>
 </form>
 
-<h1>Innboks ({{ items().length }})</h1>
 @if (items().length > 0) {
-<a class="cta" routerLink="/inbox/process">▶ Gå gjennom innboksen ({{ items().length }})</a>
+<a mat-flat-button class="cta" routerLink="/inbox/process">
+  <mat-icon>play_arrow</mat-icon>
+  Gå gjennom innboksen ({{ items().length }})
+</a>
 }
-<ul>
+
+<h1>Innboks</h1>
+<mat-nav-list>
   @for (item of items(); track item.id) {
-  <li><a [routerLink]="['/inbox/process', item.id]">{{ item.title }}</a></li>
+  <a mat-list-item [routerLink]="['/inbox/process', item.id]">
+    <span matListItemTitle>{{ item.title }}</span>
+    <span matListItemLine>{{ item.capturedAt | date: 'd. MMM HH:mm' }}</span>
+  </a>
   } @empty {
-  <li>Innboksen er tom 🎉</li>
+  <p class="empty">Innboksen er tom 🎉</p>
   }
-</ul>
+</mat-nav-list>

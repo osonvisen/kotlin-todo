@@ -1,0 +1,19 @@
+.capture {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.capture-field {
+  flex: 1;
+}
+
+.cta {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.empty {
+  padding: 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
