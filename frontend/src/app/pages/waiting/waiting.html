@@ -1,11 +1,19 @@
 <h1>Venter på</h1>
-<ul>
+
+<mat-nav-list>
   @for (todo of waiting(); track todo.id) {
-  <li [class.overdue]="todo.followUpOn! <= today">
-    <a [routerLink]="['/next', todo.id]">{{ todo.title }}</a>
-    <span class="details">{{ todo.waitingFor ?? 'Noen' }} · følg opp {{ todo.followUpOn }}</span>
-  </li>
+  <a mat-list-item [routerLink]="['/next', todo.id]" [class.overdue]="todo.followUpOn! <= today">
+    @if (todo.followUpOn! <= today) {
+    <mat-icon matListItemIcon>notification_important</mat-icon>
+    } @else {
+    <mat-icon matListItemIcon>hourglass_empty</mat-icon>
+    }
+    <span matListItemTitle>{{ todo.title }}</span>
+    <span matListItemLine>
+        {{ todo.waitingFor ?? 'Noen' }} · følg opp {{ todo.followUpOn | date: 'd. MMMM' }}
+      </span>
+  </a>
   } @empty {
-  <li>Du venter ikke på noe</li>
+  <p class="empty">Du venter ikke på noe</p>
   }
-</ul>
+</mat-nav-list>

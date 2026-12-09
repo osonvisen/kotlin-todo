@@ -1,10 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Todo, TodoControllerService, TodoStatus } from '../../core/api/generated';
+import { DatePipe } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
 
 @Component({
   selector: 'app-waiting',
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe, MatIconModule, MatListModule],
   templateUrl: './waiting.html',
   styleUrl: './waiting.scss',
 })
