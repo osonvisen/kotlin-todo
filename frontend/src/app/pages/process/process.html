@@ -1,49 +1,77 @@
 @if (!loaded()) {
-<p>Laster …</p>
+<mat-progress-bar mode="indeterminate" />
 } @else if (current(); as item) {
-<header>
-  @if (!singleId) {
-  <span>Punkt {{ position() }} av {{ total() }}</span>
-  }
-  <a routerLink="/inbox" aria-label="Lukk">✕</a>
+<header class="header">
+    <span>
+      @if (!singleId) {
+        Punkt {{ position() }} av {{ total() }}
+      }
+    </span>
+  <a mat-icon-button routerLink="/inbox" aria-label="Lukk">
+    <mat-icon>close</mat-icon>
+  </a>
 </header>
-
-<h1>{{ item.title }}</h1>
-
-@switch (question()) {
-@case ('actionable') {
-<p>Krever det handling?</p>
-<button type="button" (click)="trash(item)">Nei, slett</button>
-<button type="button" (click)="question.set('twoMinutes')">Ja</button>
-}
-@case ('twoMinutes') {
-<p>Tar det under to minutter?</p>
-<button type="button" (click)="startCountdown()">Ja, start nedtelling</button>
-<button type="button" (click)="askForNextAction(item)">Nei</button>
-<button type="button" (click)="done(item)">Det er allerede gjort</button>
+@if (!singleId) {
+<mat-progress-bar mode="determinate" [value]="((position() - 1) / total()) * 100" />
 }
 
-@case ('countdown') {
-<p class="clock" [class.time-up]="timeUp()">{{ clock() }}</p>
-@if (timeUp()) {
-<p>Tiden er ute. Ble du ferdig?</p>
-<button type="button" (click)="done(item)">Ferdig likevel</button>
-<button type="button" (click)="askForNextAction(item)">Gjør det til en neste handling</button>
+<mat-card appearance="outlined" class="item">
+  <mat-card-header>
+    <mat-card-title>{{ item.title }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @switch (question()) {
+    @case ('actionable') {
+    <p class="question">Krever det handling?</p>
+    <div class="actions">
+      <button mat-flat-button type="button" (click)="question.set('twoMinutes')">Ja</button>
+      <button mat-stroked-button type="button" (click)="trash(item)">
+        <mat-icon>delete</mat-icon>
+        Nei, slett
+      </button>
+    </div>
+    }
+    @case ('twoMinutes') {
+    <p class="question">Tar det under to minutter?</p>
+    <div class="actions">
+      <button mat-flat-button type="button" (click)="startCountdown()">
+        <mat-icon>timer</mat-icon>
+        Ja, start nedtelling
+      </button>
+      <button mat-stroked-button type="button" (click)="askForNextAction(item)">Nei</button>
+      <button mat-button type="button" (click)="done(item)">Det er allerede gjort</button>
+    </div>
+    }
+    @case ('countdown') {
+    <p class="clock" [class.time-up]="timeUp()">{{ clock() }}</p>
+    <div class="actions">
+      @if (timeUp()) {
+      <p class="question">Tiden er ute. Ble du ferdig?</p>
+      <button mat-flat-button type="button" (click)="done(item)">Ferdig likevel</button>
+      <button mat-stroked-button type="button" (click)="askForNextAction(item)">Gjør det til en neste handling</button>
+      } @else {
+      <button mat-flat-button type="button" (click)="done(item)">
+        <mat-icon>check</mat-icon>
+        Ferdig
+      </button>
+      }
+    </div>
+    }
+    @case ('nextAction') {
+    <form (ngSubmit)="nextAction(item)">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Hva er den neste konkrete handlingen?</mat-label>
+        <input matInput name="nextTitle" [(ngModel)]="nextTitle" />
+      </mat-form-field>
+      <button mat-flat-button type="submit">Lagre som neste handling</button>
+    </form>
+    }
+    }
+  </mat-card-content>
+</mat-card>
 } @else {
-<button type="button" (click)="done(item)">Ferdig ✓</button>
-}
-
-}
-@case ('nextAction') {
-<form (ngSubmit)="nextAction(item)">
-  <label for="next-title">Hva er den neste konkrete handlingen?</label>
-  <input id="next-title" name="nextTitle" [(ngModel)]="nextTitle" />
-  <button type="submit">Lagre som neste handling</button>
-</form>
-}
-
-}
-} @else {
-<h1>Innboksen er tom 🎉</h1>
-<a routerLink="/next">Se neste handlinger</a>
+<div class="finished">
+  <h1>Innboksen er tom 🎉</h1>
+  <a mat-flat-button routerLink="/next">Se neste handlinger</a>
+</div>
 }
