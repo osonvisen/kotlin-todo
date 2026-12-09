@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Todo, TodoControllerService, TodoStatus } from '../../core/api/generated';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatListModule } from '@angular/material/list';
 
 type StatusFilter = 'all' | TodoStatus;
 
@@ -11,7 +13,7 @@ interface Group {
 
 @Component({
   selector: 'app-next-actions',
-  imports: [RouterLink],
+  imports: [RouterLink, MatButtonToggleModule, MatListModule],
   templateUrl: './next-actions.html',
   styleUrl: './next-actions.scss',
 })

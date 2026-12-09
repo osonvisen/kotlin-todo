@@ -1,24 +1,32 @@
 <h1>Neste handlinger</h1>
 
-<div class="filters">
-  <button type="button" [class.selected]="statusFilter() === 'all'" (click)="statusFilter.set('all')">Alle</button>
-  <button type="button" [class.selected]="statusFilter() === TodoStatus.InProgress" (click)="statusFilter.set(TodoStatus.InProgress)">Påbegynt</button>
-  <button type="button" [class.selected]="statusFilter() === TodoStatus.NotStarted" (click)="statusFilter.set(TodoStatus.NotStarted)">Ikke startet</button>
-  <button type="button" [class.selected]="statusFilter() === TodoStatus.Done" (click)="statusFilter.set(TodoStatus.Done)">Ferdig</button>
-</div>
+<mat-button-toggle-group
+  [value]="statusFilter()"
+  (change)="statusFilter.set($event.value)"
+  aria-label="Filtrer på status"
+>
+  <mat-button-toggle value="all">Alle</mat-button-toggle>
+  <mat-button-toggle [value]="TodoStatus.InProgress">Påbegynt</mat-button-toggle>
+  <mat-button-toggle [value]="TodoStatus.NotStarted">Ikke startet</mat-button-toggle>
+  <mat-button-toggle [value]="TodoStatus.Done">Ferdig</mat-button-toggle>
+</mat-button-toggle-group>
 
 @for (group of groups(); track group.area) {
-<h2>{{ group.area }} ({{ group.todos.length }})</h2>
-<ul>
+<mat-nav-list>
+  <h2 matSubheader>{{ group.area }} ({{ group.todos.length }})</h2>
   @for (item of group.todos; track item.todo.id) {
-  <li>
-    <a [routerLink]="['/next', item.todo.id]" [class.done]="item.todo.status === TodoStatus.Done">{{ item.action }}</a>
+  <a
+    mat-list-item
+    [routerLink]="['/next', item.todo.id]"
+    [class.done]="item.todo.status === TodoStatus.Done"
+  >
+    <span matListItemTitle>{{ item.action }}</span>
     @if (item.todo.status === TodoStatus.InProgress) {
-    <span class="in-progress">Påbegynt</span>
+    <span matListItemLine>Påbegynt</span>
     }
-  </li>
+  </a>
   }
-</ul>
+</mat-nav-list>
 } @empty {
-<p>Ingen neste handlinger</p>
+<p class="empty">Ingen neste handlinger</p>
 }
