@@ -1,32 +1,55 @@
-<a routerLink="/next">← Neste handlinger</a>
+<a mat-button routerLink="/next">
+  <mat-icon>arrow_back</mat-icon>
+  Neste handlinger
+</a>
 
 @if (todo(); as todo) {
-<form (ngSubmit)="saveTitle()">
-  <label for="title">Tittel</label>
-  <input id="title" name="title" [(ngModel)]="title" />
-  <button type="submit">Lagre</button>
+<form class="row" (ngSubmit)="saveTitle()">
+  <mat-form-field appearance="outline" class="grow">
+    <mat-label>Tittel</mat-label>
+    <input matInput name="title" [(ngModel)]="title" />
+  </mat-form-field>
+  <button mat-flat-button type="submit">Lagre</button>
 </form>
 
 <h2>Status</h2>
-<button type="button" [class.selected]="todo.status === TodoStatus.NotStarted" (click)="setStatus(TodoStatus.NotStarted)">Ikke startet</button>
-<button type="button" [class.selected]="todo.status === TodoStatus.InProgress" (click)="setStatus(TodoStatus.InProgress)">Påbegynt</button>
-<button type="button" [class.selected]="todo.status === TodoStatus.Done" (click)="setStatus(TodoStatus.Done)">Ferdig</button>
+<mat-button-toggle-group [value]="todo.status" (change)="setStatus($event.value)" aria-label="Status">
+  <mat-button-toggle [value]="TodoStatus.NotStarted">Ikke startet</mat-button-toggle>
+  <mat-button-toggle [value]="TodoStatus.InProgress">Påbegynt</mat-button-toggle>
+  <mat-button-toggle [value]="TodoStatus.Done">Ferdig</mat-button-toggle>
+</mat-button-toggle-group>
+
+<mat-divider />
 
 <h2>Venter på</h2>
 @if (todo.status === TodoStatus.Waiting) {
-<p>Venter på {{ todo.waitingFor ?? 'noen' }}. Følg opp {{ todo.followUpOn }}.</p>
+<p>Venter på {{ todo.waitingFor ?? 'noen' }}. Følg opp {{ todo.followUpOn | date: 'd. MMMM' }}.</p>
 }
-<form (ngSubmit)="markAsWaiting()">
-  <label for="waiting-for">Hvem venter du på?</label>
-  <input id="waiting-for" name="waitingFor" [(ngModel)]="waitingFor" />
-  <label for="follow-up-on">Følg opp</label>
-  <input id="follow-up-on" name="followUpOn" type="date" [(ngModel)]="followUpOn" required />
-  <button type="submit">Venter på svar</button>
+<form class="row" (ngSubmit)="markAsWaiting()">
+  <mat-form-field appearance="outline" class="grow">
+    <mat-label>Hvem venter du på?</mat-label>
+    <input matInput name="waitingFor" [(ngModel)]="waitingFor" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Følg opp</mat-label>
+    <input matInput type="date" name="followUpOn" [(ngModel)]="followUpOn" required />
+  </mat-form-field>
+  <button mat-flat-button type="submit">Venter på svar</button>
 </form>
 
+<mat-divider />
+
 <h2>Flytt</h2>
-<button type="button" (click)="setStatus(TodoStatus.Someday)">Til En gang kanskje</button>
-<button type="button" (click)="remove()">Slett</button>
+<div class="actions">
+  <button mat-stroked-button type="button" (click)="setStatus(TodoStatus.Someday)">
+    <mat-icon>schedule</mat-icon>
+    Til En gang kanskje
+  </button>
+  <button mat-stroked-button type="button" class="danger" (click)="remove()">
+    <mat-icon>delete</mat-icon>
+    Slett
+  </button>
+</div>
 } @else {
-<p>Laster …</p>
+<mat-progress-bar mode="indeterminate" />
 }
