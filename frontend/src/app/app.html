@@ -1,9 +1,15 @@
-<nav>
-  <a routerLink="/inbox" routerLinkActive="active">Innboks</a>
-  <a routerLink="/next" routerLinkActive="active">Neste handlinger</a>
-  <a routerLink="/waiting" routerLinkActive="active">Venter på</a>
+<mat-toolbar>
+  <span>Todo</span>
+</mat-toolbar>
+
+<nav mat-tab-nav-bar [tabPanel]="tabPanel">
+  <a mat-tab-link routerLink="/inbox" routerLinkActive #inbox="routerLinkActive" [active]="inbox.isActive">Innboks</a>
+  <a mat-tab-link routerLink="/next" routerLinkActive #next="routerLinkActive" [active]="next.isActive">Neste handlinger</a>
+  <a mat-tab-link routerLink="/waiting" routerLinkActive #waiting="routerLinkActive" [active]="waiting.isActive">Venter på</a>
 </nav>
 
-<main>
-  <router-outlet />
-</main>
+<mat-tab-nav-panel #tabPanel>
+  <main>
+    <router-outlet />
+  </main>
+</mat-tab-nav-panel>
