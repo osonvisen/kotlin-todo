@@ -1,9 +1,10 @@
-.details {
-  font-size: 0.8em;
-  margin-left: 0.5em;
+.overdue {
+  --mat-list-list-item-label-text-color: var(--mat-sys-error);
+  --mat-list-list-item-leading-icon-color: var(--mat-sys-error);
+  font-weight: bold;
 }
 
-.overdue {
-  color: #c62828;
-  font-weight: bold;
+.empty {
+  padding: 16px;
+  color: var(--mat-sys-on-surface-variant);
 }

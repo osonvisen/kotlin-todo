@@ -3,6 +3,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { InboxControllerService, InboxItem } from '../../core/api/generated';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 type Question = 'actionable' | 'twoMinutes' |'countdown'| 'nextAction';
 
@@ -10,7 +16,16 @@ type Question = 'actionable' | 'twoMinutes' |'countdown'| 'nextAction';
 
 @Component({
   selector: 'app-process',
-  imports: [RouterLink, FormsModule],
+  imports: [
+    RouterLink,
+    FormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './process.html',
   styleUrl: './process.scss',
 })
@@ -27,7 +42,7 @@ export class Process {
   protected readonly question = signal<Question>('actionable');
   protected readonly nextTitle = signal('');
 
-  protected static readonly   TWO_MINUTES = 120;
+  protected static readonly TWO_MINUTES = 120;
   private timer?: ReturnType<typeof setInterval>;
 
   protected readonly secondsLeft = signal(Process.TWO_MINUTES);
@@ -35,7 +50,7 @@ export class Process {
   protected readonly clock = computed(() => {
     const seconds = Math.max(this.secondsLeft(), 0);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-  })
+  });
 
   protected readonly current = computed(() =>
     this.singleId ? this.items().find((item) => item.id === this.singleId) : this.items()[0],
@@ -43,7 +58,7 @@ export class Process {
   protected readonly position = computed(() => this.total() - this.items().length + 1);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.stopCountdown())
+    inject(DestroyRef).onDestroy(() => this.stopCountdown());
     this.inboxApi.listInbox().subscribe({
       next: (items) => {
         this.items.set(items);
@@ -71,7 +86,7 @@ export class Process {
     this.secondsLeft.set(Process.TWO_MINUTES);
     this.question.set('countdown');
     this.timer = setInterval(() => {
-      this.secondsLeft.update((seconds) => seconds -1);
+      this.secondsLeft.update((seconds) => seconds - 1);
       if (this.secondsLeft() <= 0) this.stopCountdown();
     }, 1000);
   }
@@ -85,7 +100,7 @@ export class Process {
     const title = this.nextTitle().trim();
     if (!title) return;
 
-    this.decide(this.inboxApi.makeNextAction({id: item.id!, nextActionRequest: {title}}));
+    this.decide(this.inboxApi.makeNextAction({ id: item.id!, nextActionRequest: { title } }));
   }
 
   private decide(request: Observable<unknown>): void {

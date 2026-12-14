@@ -7,10 +7,29 @@ import {
   TodoStatus,
   UpdateTodoRequest,
 } from '../../core/api/generated';
+import { DatePipe } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 @Component({
   selector: 'app-todo-detail',
-  imports: [FormsModule, RouterLink],
+  imports: [
+    FormsModule,
+    RouterLink,
+    DatePipe,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatDividerModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './todo-detail.html',
   styleUrl: './todo-detail.scss',
 })
@@ -48,15 +67,15 @@ export class TodoDetail {
     this.update({ status });
   }
 
-
   protected markAsWaiting(): void {
     const followUpOn = this.followUpOn();
     if (!followUpOn) return;
 
     const waitingFor = this.waitingFor().trim() || undefined;
-    this.todoApi.markAsWaiting({id: this.id, waitingRequest: {waitingFor, followUpOn}}).subscribe({next: (todo) => this.show(todo)});
+    this.todoApi
+      .markAsWaiting({ id: this.id, waitingRequest: { waitingFor, followUpOn } })
+      .subscribe({ next: (todo) => this.show(todo) });
   }
-
 
   /*
    * ---------- REMOVE ----------

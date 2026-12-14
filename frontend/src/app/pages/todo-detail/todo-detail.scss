@@ -1,4 +1,25 @@
-.selected {
-  font-weight: bold;
-  outline: 2px solid currentColor;
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.grow {
+  flex: 1;
+  min-width: 200px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.danger {
+  color: var(--mat-sys-error);
+}
+
+mat-divider {
+  margin: 24px 0;
 }

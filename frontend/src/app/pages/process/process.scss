@@ -1,8 +1,37 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.item {
+  margin-top: 16px;
+}
+
+.question {
+  font: var(--mat-sys-title-medium);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .clock {
   font-size: 3rem;
   font-variant-numeric: tabular-nums;
 }
 
 .time-up {
-  color: #c62828;
+  color: var(--mat-sys-error);
+}
+
+.full-width {
+  width: 100%;
+}
+
+.finished {
+  text-align: center;
+  padding: 32px 0;
 }
