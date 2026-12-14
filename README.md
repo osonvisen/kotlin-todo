@@ -1,6 +1,6 @@
 # Kotlin Todo
 
-A todo app built around **Getting Things Done**, with a **Kotlin** and **Spring Boot** API, an **Angular** frontend, and the data in **PostgreSQL**.
+A todo app built around **Getting Things Done**, with a **Kotlin** and **Spring Boot** API, an **Angular** frontend with **Angular Material**, and the data in **PostgreSQL**.
 
 > **🚧 Work in progress.** This is a learning project. I work with C#/.NET and use it to learn Kotlin, Spring Boot and Angular step by step. It started as a command-line program with a list in memory. Now it has an inbox for capturing thoughts, a way to process the inbox one item at a time, and a list of next actions. [docs/WORKFLOW.md](docs/WORKFLOW.md) describes where it is going.
 
@@ -20,7 +20,7 @@ Does it need an action?
          └─ No  → What is the next concrete action?  → it becomes a next action
 ```
 
-The **Next actions** page shows the todos. Tick one off when it is done, and it moves to the bottom of the list.
+The **Next actions** page shows the todos, grouped by the project at the start of the title (`Teaching: …`) and filtered by status. Tap one to change its title or status, move it to *Someday/maybe*, or mark it as **waiting for** someone, with a follow-up date. The **Waiting for** page lists those, with the ones that are due marked.
 
 A todo has one of four statuses:
 
@@ -332,10 +332,13 @@ The goal is a web app that runs as a **live demo** on my own website:
 - [x] Process the inbox one item at a time: delete, done in two minutes, or a concrete next action
 - [x] Tests
 - [x] A two-minute countdown while processing
-- [x] Tick off next actions as done
+- [x] A detail page for each next action: title, status, someday/maybe
+- [x] Filter next actions by status, and group them by the project in the title
+- [x] Waiting for: who, and a follow-up date, highlighted when due
+- [x] Angular Material, and Norwegian dates
 - [ ] The flowchart as a guide while processing
-- [ ] Angular Material
-- [ ] The rest of the flowchart: someday/maybe, reference, delegate (waiting for), calendar, defer, recurrence
+- [ ] A page for someday/maybe
+- [ ] The rest of the flowchart while processing: someday/maybe, reference (the archive), delegate (waiting for), calendar, defer, recurrence
 - [ ] Projects with todos and sub-projects, in up to three levels (the table is ready)
 - [ ] Turn a todo into a project when it grows
 - [ ] Comments on a todo
